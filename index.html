@@ -104,6 +104,7 @@ nav button.on{background:var(--line);color:var(--text)}
 .pname{font-size:21px;font-weight:700;margin:6px 0 10px}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .facts div{background:#0b0d17;border-radius:10px;padding:8px 2px}.facts b{display:block;font-size:13px;margin-top:3px}
+#px{margin-top:10px;color:var(--gold);font:800 20px Unbounded,system-ui,sans-serif;opacity:0;transform:scale(2.4);transition:.45s cubic-bezier(.2,1.5,.4,1)}#px.on{opacity:1;transform:none}
 #note{font-size:12px;color:var(--mute);margin:10px 0}
 #ok{width:100%;background:var(--text);color:#0b0d17;font-weight:700;border-radius:12px;padding:13px}
 #hint{position:absolute;bottom:40px;left:0;right:0;text-align:center}
@@ -129,7 +130,7 @@ nav button.on{background:var(--line);color:var(--text)}
 <div id="admin" hidden><header><b>ADMIN</b><button id="shut">Close</button></header>
 <div class="g"><button data-all="" class="on">Just me</button><button data-all="1">Everyone</button></div>
 <span class="label">Coins and strength</span><div class="g"><input id="amt" class="wide" type="number" min="0" placeholder="Amount"><button data-c="addcoins">+ Coins</button><button data-c="removecoins">− Coins</button><button data-c="addpersec">+ Per second</button><button data-c="removepersec">− Per second</button><button data-c="strength" class="wide">Set strength</button></div>
-<span class="label">Upgrade level</span><div class="g"><select id="which"><option value="strengthlevel">Strength</option><option value="autoclicklevel">Autoclicker</option><option value="biggerfarmlevel">Bigger farm</option><option value="luckyeggslevel">Lucky eggs</option><option value="mutationlucklevel">Mutation luck</option><option value="coinboostlevel">Coin boost</option></select><input id="lvl" type="number" min="1" placeholder="Level"><button id="setlvl" class="wide">Set level</button></div>
+<span class="label">Upgrade level</span><div class="g"><select id="which"><option value="strengthlevel">Strength</option><option value="autoclicklevel">Autoclicker</option><option value="biggerfarmlevel">Bigger farm</option><option value="lucklevel">Luck</option><option value="powerlevel">Power</option><option value="pettraderlevel">Pet trader</option><option value="quickhatchlevel">Quick hatch</option><option value="luckytapslevel">Lucky taps</option><option value="coinboostlevel">Coin boost</option></select><input id="lvl" type="number" min="1" placeholder="Level"><button id="setlvl" class="wide">Set level</button></div>
 <span class="label">Announcement</span><div class="g"><input id="msg" class="wide" placeholder="Message"><input id="by" placeholder="Author (optional)"><button id="ann">Announce</button></div>
 <div class="g"><button data-c="unlockall">Unlock all</button><button data-c="updateannouncement">Ask all to refresh</button></div>
 <span class="label">Or type a command</span><div class="g"><input id="cmd" placeholder="/addcoins 1000" autocomplete="off"><button id="run">Run</button></div><div id="log"></div></div>
@@ -153,21 +154,22 @@ const PRE=["Wild","Freckled","Azure","Violet","Amber","Ruby","Elder","Starlit","
 const BASE=[1,3,9,25,70,200,550,1500,4000,11000,30000,80000],RARER=[1,4,15,60,250,1000,4000,15000,60000,250000,1000000,4000000];
 // [name, chance, multiplier, colour or draw scale]
 const SIZE=[["Normal",.695,1,1],["Small",.12,.6,.75],["Big",.1,1.5,1.12],["Huge",.055,2.5,1.22],["Massive",.022,4,1.3],["Giant",.008,7,1.4]];
-const MUT=[["",.88,1],["Silver",.06,1.3,"#c9d3df"],["Gold",.035,1.6,"#ffd23f"],["Amber",.018,2,"#ff8c1a"],["Scarlet",.007,3,"#e3172f"]];
+const MUT=[["",.88,1],["Silver",.06,1.3,"#c9d3df"],["Gold",.035,1.6,"#ffd23f"],["Amber",.018,2,"#ff8c1a"],["Scarlet",.007,3,"#e3172f"],["Emerald",.022,2.2,"#19b86b"],["Frost",.018,2.5,"#9fe8ff"],["Rose",.015,2.8,"#ff7fb0"],["Toxic",.012,3.2,"#9be015"],["Sapphire",.009,3.8,"#2456e8"],["Amethyst",.007,4.5,"#8a3fe0"],["Lava",.005,5.5,"#ff4a0a"],["Shadow",.0035,7,"#3a3352"],["Electric",.0025,9,"#f5ff3d"],["Galaxy",.0015,12,"#4b2fbf"],["Diamond",.0008,16,"#d6fbff"],["Rainbow",.0003,25,"#ff5ad1"]];
+const powerX=()=>1+S.up.charge*.1,power=p=>p.x||1,luckX=()=>(1+S.up.luck*.1).toFixed(1)+"x";
 function odds(w,u=S.up.luck){const e=u<=19?u:19+10*Math.log(1+(u-19)/10),L=1+w*.08+e*.03,a=R.map((r,i)=>r[1]*(i?1.3:1)*L**(i-10)),t=a.reduce((x,y)=>x+y);return a.map(x=>x/t)}
-const mutOdds=(u=S.up.mut)=>{const a=MUT.map((x,i)=>i?x[1]*1.35*(1+u*.15)*Math.min(1+u*.01,1e50)**i:0);const t=a.reduce((x,y)=>x+y),k=t>1?1/t:1;return a.map((x,i)=>i?x*k:Math.max(0,1-t))};
+const mutOdds=(u=S.up.luck)=>{const a=MUT.map((x,i)=>i?x[1]*1.35*(1+u*.15)*Math.min(1+u*.01,1e50)**i:0);const t=a.reduce((x,y)=>x+y),k=t>1?1/t:1;return a.map((x,i)=>i?x*k:Math.max(0,1-t))};
 const chance=p=>odds(p.w,0)[p.r]*SIZE[p.s][1]*mutOdds(0)[p.m];
-const inc=p=>BASE[p.w]*R[p.r][2]*Math.sqrt(p.kg/WORLDS[p.w].kg)*MUT[p.m][2];
+const inc=p=>BASE[p.w]*R[p.r][2]*Math.sqrt(p.kg/WORLDS[p.w].kg)*MUT[p.m][2]*power(p);
 const animal=p=>p.sp??(p.a??p.w)*3;
 const nameOf=p=>[MUT[p.m][0],p.s?SIZE[p.s][0]:"",PRE[p.r],PETS[animal(p)][0]].filter(Boolean).join(" ");
 const oneIn=p=>"1 in "+(1/p<10?(1/p).toFixed(1).replace(".0",""):fmt(Math.round(1/p)));
 function fmt(n){if(!isFinite(n))return"∞";if(n>=1e36)return n.toExponential(2);const u=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];let i=0;while(n>=1000&&i<11){n/=1000;i++}return (i||n<10&&n%1?+n.toFixed(1):Math.floor(n))+u[i]}
 const $=id=>document.getElementById(id);
-const KEY="eggLaunch1",fresh=()=>({v:2,coins:0,str:0,up:{power:0,auto:0,slots:0,luck:0,mut:0,coin:0},pets:[],bonus:0,seen:Date.now()-60000,pending:null,best:0,throws:0,mute:false});
+const KEY="eggLaunch1",fresh=()=>({v:2,coins:0,str:0,up:{power:0,auto:0,slots:0,luck:0,coin:0,charge:0,sell:0,hatch:0,tap:0},pets:[],bonus:0,seen:Date.now()-60000,pending:null,best:0,throws:0,mute:false});
 function load(d){
  if(d.v!==2&&d.pets){const old=[1,1.6,3,7,18,50,150,1000];d.str=Math.round(Math.max(0,10*1.25**(d.level||0)-10)**(1/1.6));
   d.pets=d.pets.map(p=>({w:p.w,r:p.r===7?10:p.r===6?8:p.r,s:0,m:0,kg:+(p.kg/old[p.r]).toFixed(1)}));d.v=2}
- return{...fresh(),...d,up:{...fresh().up,...d.up}}}
+ const o={...fresh(),...d,up:{...fresh().up,...d.up}};o.up.luck=Math.max(o.up.luck,o.up.mut||0);delete o.up.mut;return o}
 const KEY2="eggLaunch2",sig=t=>{let x=2166136261;for(const c of t+"egg-salt-7f3")x=Math.imul(x^c.charCodeAt(0),16777619);return(x>>>0).toString(36)};
 let S=fresh();try{const v=localStorage.getItem(KEY2);
  if(v){const i=v.indexOf("."),j=v.slice(i+1);if(sig(j)===v.slice(0,i))S=load(JSON.parse(j))}
@@ -177,13 +179,13 @@ let owns=false;
 const save=()=>{if(owns)S.at=Date.now();try{const j=JSON.stringify(S);localStorage.setItem(KEY2,sig(j)+"."+j);localStorage.removeItem(KEY)}catch(e){}};
 const heightAt=n=>10+n**1.1,maxH=()=>heightAt(Math.floor(S.str));
 const perClick=()=>1+S.up.power,slots=()=>8+S.up.slots*2;
-const petIncome=()=>S.pets.reduce((a,p)=>a+inc(p),0)*(1+S.up.coin*.2),income=()=>Math.max(0,petIncome()+S.bonus),price=p=>Math.max(5,Math.round(inc(p)*20));
+const petIncome=()=>S.pets.reduce((a,p)=>a+inc(p),0)*(1+S.up.coin*.2),income=()=>Math.max(0,petIncome()+S.bonus),price=p=>Math.max(5,Math.round(inc(p)*20*(1+S.up.sell*.25)));
 // key, name, effect, base cost, growth, max level
-const UPS=[["power","Upgrade strength",()=>`+${fmt(perClick())} strength per click`,100,1.6,50],["auto","Autoclicker",()=>`${S.up.auto} clicks per second`,500,1.8,20],["slots","Bigger farm",()=>`${slots()} pet spaces`,1000,3,8],["luck","Lucky eggs",()=>"Better rarity odds",1500,2.5,20],["mut","Mutation luck",()=>`${Math.round((1-mutOdds()[0])*100)}% mutation chance`,2000,2.4,20],["coin","Coin boost",()=>`+${S.up.coin*20}% pet income`,1000,2.4,20]];
+const UPS=[["power","Upgrade strength",()=>`+${fmt(perClick())} strength per click`,100,1.6,50],["auto","Autoclicker",()=>`${S.up.auto} clicks per second`,500,1.8,20],["slots","Bigger farm",()=>`${slots()} pet spaces`,1000,3,8],["luck","Luck",()=>`${luckX()} luck for rarities and mutations`,1500,2.5,20],["charge","Power",()=>`${powerX().toFixed(1)}x earnings for new pets`,3000,2.4,20],["sell","Pet trader",()=>`+${S.up.sell*25}% sell value`,2000,2.2,20],["hatch","Quick hatch",()=>`Eggs crack ${(1+S.up.hatch*.2).toFixed(1)}x faster`,800,2.5,10],["tap","Lucky taps",()=>S.up.tap?"Training also earns coins":"Makes training earn coins",1200,2.3,20],["coin","Coin boost",()=>`+${S.up.coin*20}% pet income`,1000,2.4,20]];
 const cost=u=>Math.round(u[3]*u[4]**S.up[u[0]]);
 const worldAt=h=>WORLDS.reduce((a,w,i)=>h>=w.h?i:a,0);
 function pick(a){let x=Math.random();for(let i=0;i<a.length;i++){if((x-=a[i])<0)return i}return 0}
-function makePet(w){const s=pick(SIZE.map(x=>x[1]));return{w,sp:3*(w&&Math.random()<.2?Math.floor(Math.random()*w):w)+Math.floor(Math.random()*3),r:pick(odds(w)),s,m:pick(mutOdds()),kg:+(WORLDS[w].kg*SIZE[s][2]*(.75+Math.random()*.5)*Math.max(1,Math.sqrt(maxH()/WORLDS[WORLDS.length-1].h))).toFixed(1)}}
+function makePet(w){const s=pick(SIZE.map(x=>x[1]));return{w,x:+powerX().toFixed(1),sp:3*(w&&Math.random()<.2?Math.floor(Math.random()*w):w)+Math.floor(Math.random()*3),r:pick(odds(w)),s,m:pick(mutOdds()),kg:+(WORLDS[w].kg*SIZE[s][2]*(.75+Math.random()*.5)*Math.max(1,Math.sqrt(maxH()/WORLDS[WORLDS.length-1].h))).toFixed(1)}}
 
 // ---------- drawing helpers ----------
 const TAU=Math.PI*2;
@@ -336,9 +338,16 @@ function burst(){
  for(let i=0;i<60+p.r*20;i++){const a=Math.random()*TAU,v=3+Math.random()*9;hatch.bits.push({x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,rot:a,s:i<14?14+Math.random()*16:2+Math.random()*5,shell:i<14,c:i%3?col:"#fff"})}
  tone(120,.4,"square",.12,40);[523,659,784,1047,1319,1568].slice(0,3+Math.min(p.r,3)).forEach((f,i)=>tone(f,.5,"triangle",.11,f,.08+i*.09));
  const c=$("card");c.style.setProperty("--c",col);
- c.innerHTML=`<div class="tier">${R[p.r][0]}</div><div class="pname">${nameOf(p)}</div><div class="facts"><div><span class="label">Base chance</span><b>${oneIn(chance(p))}</b></div><div><span class="label">Weight</span><b>${fmt(p.kg)} kg</b></div><div><span class="label">Earns</span><b>${fmt(inc(p))}/s</b></div></div>${cardButtons()}`;
+ c.innerHTML=`<div class="tier">${R[p.r][0]}</div><div class="pname">${nameOf(p)}</div><div class="facts"><div><span class="label" id="olabel">Base chance</span><b id="odd">${oneIn(chance(p))}</b></div><div><span class="label">Weight</span><b>${fmt(p.kg)} kg</b></div><div><span class="label">Earns</span><b id="earn">${fmt(inc(p)/power(p))}/s</b></div></div>${power(p)>1?`<div id="px">POWER ${power(p)}x</div>`:""}${cardButtons()}`;
  $("ok").onclick=()=>finish(false);if($("swap"))$("swap").onclick=()=>finish(true);
- setTimeout(()=>{if(hatch){c.className="show";$("ok").focus({preventScroll:true})}},calm?0:550);
+ setTimeout(()=>{if(hatch){c.className="show";$("ok").focus({preventScroll:true});if(power(p)>1)setTimeout(()=>boost(p),800)}},calm?0:550);
+}
+function boost(p){
+ const x=$("px"),e=$("earn"),o=$("odd");if(!x||hatch?.pet!==p)return;
+ x.classList.add("on");tone(500,.4,"triangle",.12,1400);
+ const t0=performance.now(),to=inc(p),from=to/power(p),step=now=>{const q=Math.max(0,Math.min(1,(now-t0-350)/700));
+  e.textContent=fmt(from+(to-from)*q)+"/s";if(q<1)requestAnimationFrame(step);else{o.textContent=oneIn(chance(p)/power(p));$("olabel").textContent="Powered"}};
+ requestAnimationFrame(step);
 }
 function close(){hatch=null;$("hatch").style.display="none";ui()}
 function hatchScene(now){
@@ -346,7 +355,7 @@ function hatchScene(now){
  h.clearRect(0,0,W,H);
  if(!hatch.open){
   // 4 cracks; glow colour climbs through the tiers to build suspense
-  const e=(now-hatch.t)/1000+hatch.boost,step=calm?.1:.6,n=Math.min(4,Math.floor(e/step));
+  const e=(now-hatch.t)/1000+hatch.boost,step=(calm?.1:.6)/(1+S.up.hatch*.2),n=Math.min(4,Math.floor(e/step));
   if(n>hatch.stage){hatch.stage=n;tone(180+n*70,.09,"square",.09,90)}
   const col=R[Math.min(p.r,Math.max(0,n-1))][3],since=e-n*step,shake=calm?0:Math.sin(since*48)*Math.max(0,1-since/.35)*(.05+n*.05);
   glow(h,cx,cy,(130+n*34)*k,col,.2+n*.13);
@@ -374,13 +383,13 @@ function ui(){
  $("prog").style.width=(nx?Math.max(3,Math.min(100,(mh-WORLDS[wi].h)/(nx.h-WORLDS[wi].h)*100)):100)+"%";
  for(const u of UPS){const b=$("u_"+u[0]);b.disabled=busy||S.coins<cost(u);b.querySelector("span").textContent=u[2]();b.querySelector("b").textContent=`${u[1]} · Level ${S.up[u[0]]+1}`;b.querySelector("strong").textContent=fmt(cost(u))}
  const k=JSON.stringify([S.pets,wi,S.up.slots,S.up.luck]);if(k===key)return;key=k;
- $("farm").innerHTML=Array.from({length:Math.max(S.pets.length,Math.min(slots(),S.pets.length+100))},(_,i)=>{const p=S.pets[i];return p?`<div class="slot" style="--c:${R[p.r][3]}"><img alt="${nameOf(p)}" src="${thumb(p)}"><b>${R[p.r][0]}</b><span>${[MUT[p.m][0],SIZE[p.s][0]].filter(Boolean).join(" ")}</span><span>${fmt(p.kg)} kg, ${fmt(inc(p))}/s</span></div>`:`<div class="slot" style="color:var(--mute)">Empty</div>`}).join("");
+ $("farm").innerHTML=Array.from({length:Math.max(S.pets.length,Math.min(slots(),S.pets.length+100))},(_,i)=>{const p=S.pets[i];return p?`<div class="slot" style="--c:${R[p.r][3]}"><img alt="${nameOf(p)}" src="${thumb(p)}"><b>${R[p.r][0]}</b><span>${[MUT[p.m][0],SIZE[p.s][0],power(p)>1?power(p)+"x":""].filter(Boolean).join(" ")}</span><span>${fmt(p.kg)} kg, ${fmt(inc(p))}/s</span></div>`:`<div class="slot" style="color:var(--mute)">Empty</div>`}).join("");
  $("worlds").innerHTML=WORLDS.map((w,i)=>i>wi?`<div class="row locked"><div class="swatch" style="background:var(--line)"></div><div style="flex:1"><b>???</b>${fmt(w.h)} m needed</div></div>`:`<div class="row"><div class="swatch" style="background:linear-gradient(${w.sky[0]},${w.sky[1]} 60%,${w.land[1]} 61%)"></div><div style="flex:1"><b>${w.n}</b>${PETS.slice(i*3,i*3+3).map(x=>x[0]).join(", ")}</div><span>${fmt(BASE[i])}/s base</span></div>`).join("");
  const o=odds(wi,0);$("odds").innerHTML=`<div class="row">Base chances, before upgrades</div>`+R.map((r,i)=>`<div class="row" style="border-left:4px solid ${r[3]}"><div style="flex:1"><b style="color:${r[3]}">${r[0]}</b>${fmt(r[2])}× income</div><b>${oneIn(o[i])}</b></div>`).join("");
 }
 $("ups").innerHTML=UPS.map(u=>`<button class="row buy" id="u_${u[0]}"><div><b>${u[1]}</b><span></span></div><strong></strong></button>`).join("");
 for(const u of UPS)$("u_"+u[0]).onclick=()=>{if(flight||hatch||S.coins<cost(u))return;S.coins-=cost(u);S.up[u[0]]++;tone(440,.1,"triangle",.12,880);save();ui()};
-$("train").onclick=e=>{if(!e.isTrusted)return;S.str+=perClick();tone(300,.05,"triangle",.08,500);ui()};
+$("train").onclick=e=>{if(!e.isTrusted)return;S.str+=perClick();if(S.up.tap)S.coins+=S.up.tap*(1+income()*.02);tone(300,.05,"triangle",.08,500);ui()};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>document.querySelectorAll("nav button").forEach(o=>{o.classList.toggle("on",o===b);$(o.dataset.tab).hidden=o!==b}));
 $("throw").onclick=throwEgg;
 $("hc").onclick=()=>{if(hatch&&!hatch.open)hatch.boost+=.4};
@@ -399,7 +408,7 @@ ui();if(S.pending)openHatch(S.pending);requestAnimationFrame(frame);
 // Paste your Firebase web config here (these values are safe to be public)
 const firebaseConfig={apiKey:"AIzaSyCrI-fC9x11QWmA1XMoodMBMxVY31OYaQE",authDomain:"launch-eggs.firebaseapp.com",projectId:"launch-eggs",storageBucket:"launch-eggs.firebasestorage.app",messagingSenderId:"1000077188939",appId:"1:1000077188939:web:52c74d80c7cee99ce2d2ce"};
 const ADMIN="papaisheredontcry@gmail.com";
-const LEVELS={strengthlevel:"power",autoclicklevel:"auto",biggerfarmlevel:"slots",luckyeggslevel:"luck",mutationlucklevel:"mut",coinboostlevel:"coin"};
+const LEVELS={strengthlevel:"power",autoclicklevel:"auto",biggerfarmlevel:"slots",lucklevel:"luck",luckyeggslevel:"luck",mutationlucklevel:"luck",powerlevel:"charge",powerchargelevel:"charge",pettraderlevel:"sell",quickhatchlevel:"hatch",luckytapslevel:"tap",coinboostlevel:"coin"};
 const NUMERIC=["addcoins","removecoins","addpersec","removepersec","strength",...Object.keys(LEVELS)];
 let auth=null,send=null;
 const isAdmin=()=>auth?.currentUser?.email===ADMIN&&auth.currentUser.emailVerified;
