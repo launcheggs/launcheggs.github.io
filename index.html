@@ -114,14 +114,25 @@ nav button.on{background:var(--line);color:var(--text)}
 #banner{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 20px));z-index:10;display:grid;gap:8px}
 #banner div,#admin{background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:12px;font-size:13px;overflow-wrap:anywhere;box-shadow:0 10px 30px #000a}
 #banner button,#admin button,#auth,#adminBtn{background:var(--line);border-radius:9px;padding:6px 12px;font-size:12px;margin:6px 6px 0 0}
-#admin{position:fixed;right:10px;bottom:10px;width:min(360px,calc(100% - 20px));z-index:9}
-#admin input{width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+#admin{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 20px));max-height:90dvh;overflow:auto;z-index:9;padding:18px;border-radius:20px;display:grid;gap:12px;box-shadow:0 0 0 100vmax #0009}
+#admin header b{font:800 15px Unbounded,system-ui,sans-serif;color:var(--gold)}
+#admin input,#admin select{min-width:0;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:13px Sora,sans-serif}
+#admin button{margin:0;padding:10px;font-weight:600}
+#admin .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#admin .wide{grid-column:1/-1}
+#admin button.on{background:var(--gold);color:#241800}
+#log{font-size:12px;color:#5ee6a8;min-height:1em}
 #adminBtn{border:1px solid var(--gold)}
 #admin p{color:var(--mute);font-size:11px;margin-top:8px}
 </style>
 <div id="banner"></div>
-<div id="admin" hidden><input id="cmd" placeholder="/addcoins 1000" autocomplete="off"><button id="run">Run</button><button id="shut">Close</button><div id="log"></div>
-<p>/addcoins /removecoins /addpersec /removepersec /strength (number)<br>/strengthlevel /autoclicklevel /biggerfarmlevel /luckyeggslevel /mutationlucklevel /coinboostlevel (level)<br>/unlockall<br>/announcement text | author<br>/updateannouncement<br>For everyone: /global addcoins 1000</p></div>
+<div id="admin" hidden><header><b>ADMIN</b><button id="shut">Close</button></header>
+<div class="g"><button data-all="" class="on">Just me</button><button data-all="1">Everyone</button></div>
+<span class="label">Coins and strength</span><div class="g"><input id="amt" class="wide" type="number" min="0" placeholder="Amount"><button data-c="addcoins">+ Coins</button><button data-c="removecoins">− Coins</button><button data-c="addpersec">+ Per second</button><button data-c="removepersec">− Per second</button><button data-c="strength" class="wide">Set strength</button></div>
+<span class="label">Upgrade level</span><div class="g"><select id="which"><option value="strengthlevel">Strength</option><option value="autoclicklevel">Autoclicker</option><option value="biggerfarmlevel">Bigger farm</option><option value="luckyeggslevel">Lucky eggs</option><option value="mutationlucklevel">Mutation luck</option><option value="coinboostlevel">Coin boost</option></select><input id="lvl" type="number" min="1" placeholder="Level"><button id="setlvl" class="wide">Set level</button></div>
+<span class="label">Announcement</span><div class="g"><input id="msg" class="wide" placeholder="Message"><input id="by" placeholder="Author (optional)"><button id="ann">Announce</button></div>
+<div class="g"><button data-c="unlockall">Unlock all</button><button data-c="updateannouncement">Ask all to refresh</button></div>
+<span class="label">Or type a command</span><div class="g"><input id="cmd" placeholder="/addcoins 1000" autocomplete="off"><button id="run">Run</button></div><div id="log"></div></div>
 
 <script type="module">
 const WORLDS=[
@@ -143,14 +154,14 @@ const BASE=[1,3,9,25,70,200,550,1500,4000,11000,30000,80000],RARER=[1,4,15,60,25
 // [name, chance, multiplier, colour or draw scale]
 const SIZE=[["Normal",.695,1,1],["Small",.12,.6,.75],["Big",.1,1.5,1.12],["Huge",.055,2.5,1.22],["Massive",.022,4,1.3],["Giant",.008,7,1.4]];
 const MUT=[["",.88,1],["Silver",.06,1.3,"#c9d3df"],["Gold",.035,1.6,"#ffd23f"],["Amber",.018,2,"#ff8c1a"],["Scarlet",.007,3,"#e3172f"]];
-function odds(w){const L=1+w*.08+S.up.luck*.03,a=R.map((r,i)=>r[1]*L**i),t=a.reduce((x,y)=>x+y);return a.map(x=>x/t)}
-const mutOdds=()=>{const a=MUT.map((x,i)=>i?x[1]*(1+S.up.mut*.15):0);const t=a.reduce((x,y)=>x+y),k=t>1?1/t:1;return a.map((x,i)=>i?x*k:Math.max(0,1-t))};
+function odds(w){const L=1+w*.08+S.up.luck*.03,a=R.map((r,i)=>r[1]*(i?1.3:1)*L**(i-10)),t=a.reduce((x,y)=>x+y);return a.map(x=>x/t)}
+const mutOdds=()=>{const a=MUT.map((x,i)=>i?x[1]*1.35*(1+S.up.mut*.15):0);const t=a.reduce((x,y)=>x+y),k=t>1?1/t:1;return a.map((x,i)=>i?x*k:Math.max(0,1-t))};
 const chance=p=>odds(p.w)[p.r]*SIZE[p.s][1]*mutOdds()[p.m]/RARER[p.w];
 const inc=p=>BASE[p.w]*R[p.r][2]*Math.sqrt(p.kg/WORLDS[p.w].kg)*MUT[p.m][2];
 const animal=p=>p.sp??(p.a??p.w)*3;
 const nameOf=p=>[MUT[p.m][0],p.s?SIZE[p.s][0]:"",PRE[p.r],PETS[animal(p)][0]].filter(Boolean).join(" ");
 const oneIn=p=>"1 in "+(1/p<10?(1/p).toFixed(1).replace(".0",""):fmt(Math.round(1/p)));
-function fmt(n){const u=["","K","M","B","T","Qa"];let i=0;while(n>=1000&&i<5){n/=1000;i++}return (i||n<10&&n%1?+n.toFixed(1):Math.floor(n))+u[i]}
+function fmt(n){if(!isFinite(n))return"∞";if(n>=1e36)return n.toExponential(2);const u=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];let i=0;while(n>=1000&&i<11){n/=1000;i++}return (i||n<10&&n%1?+n.toFixed(1):Math.floor(n))+u[i]}
 const $=id=>document.getElementById(id);
 const KEY="eggLaunch1",fresh=()=>({v:2,coins:0,str:0,up:{power:0,auto:0,slots:0,luck:0,mut:0,coin:0},pets:[],bonus:0,seen:Date.now()-60000,pending:null,best:0,throws:0,mute:false});
 function load(d){
@@ -361,14 +372,14 @@ function ui(){
  $("throw").disabled=busy;$("mute").textContent=S.mute?"Sound off":"Sound on";
  $("from").textContent=`${WORLDS[wi].n}, ${fmt(Math.round(mh))} m`;$("to").textContent=nx?`Next: ??? at ${fmt(nx.h)} m`:"Final world reached";
  $("prog").style.width=(nx?Math.max(3,Math.min(100,(mh-WORLDS[wi].h)/(nx.h-WORLDS[wi].h)*100)):100)+"%";
- for(const u of UPS){const b=$("u_"+u[0]),max=S.up[u[0]]>=u[5];b.disabled=busy||max||S.coins<cost(u);b.querySelector("span").textContent=u[2]();b.querySelector("b").textContent=`${u[1]} · Level ${S.up[u[0]]+1}${max?" (max)":""}`;b.querySelector("strong").textContent=max?"Max":fmt(cost(u))}
+ for(const u of UPS){const b=$("u_"+u[0]);b.disabled=busy||S.coins<cost(u);b.querySelector("span").textContent=u[2]();b.querySelector("b").textContent=`${u[1]} · Level ${S.up[u[0]]+1}`;b.querySelector("strong").textContent=fmt(cost(u))}
  const k=JSON.stringify([S.pets,wi,S.up.slots,S.up.luck]);if(k===key)return;key=k;
- $("farm").innerHTML=Array.from({length:Math.max(slots(),S.pets.length)},(_,i)=>{const p=S.pets[i];return p?`<div class="slot" style="--c:${R[p.r][3]}"><img alt="${nameOf(p)}" src="${thumb(p)}"><b>${R[p.r][0]}</b><span>${[MUT[p.m][0],SIZE[p.s][0]].filter(Boolean).join(" ")}</span><span>${fmt(p.kg)} kg, ${fmt(inc(p))}/s</span></div>`:`<div class="slot" style="color:var(--mute)">Empty</div>`}).join("");
+ $("farm").innerHTML=Array.from({length:Math.max(S.pets.length,Math.min(slots(),S.pets.length+100))},(_,i)=>{const p=S.pets[i];return p?`<div class="slot" style="--c:${R[p.r][3]}"><img alt="${nameOf(p)}" src="${thumb(p)}"><b>${R[p.r][0]}</b><span>${[MUT[p.m][0],SIZE[p.s][0]].filter(Boolean).join(" ")}</span><span>${fmt(p.kg)} kg, ${fmt(inc(p))}/s</span></div>`:`<div class="slot" style="color:var(--mute)">Empty</div>`}).join("");
  $("worlds").innerHTML=WORLDS.map((w,i)=>i>wi?`<div class="row locked"><div class="swatch" style="background:var(--line)"></div><div style="flex:1"><b>???</b>${fmt(w.h)} m needed</div></div>`:`<div class="row"><div class="swatch" style="background:linear-gradient(${w.sky[0]},${w.sky[1]} 60%,${w.land[1]} 61%)"></div><div style="flex:1"><b>${w.n}</b>${PETS.slice(i*3,i*3+3).map(x=>x[0]).join(", ")}</div><span>${fmt(BASE[i])}/s base</span></div>`).join("");
  const o=odds(wi);$("odds").innerHTML=R.map((r,i)=>`<div class="row" style="border-left:4px solid ${r[3]}"><div style="flex:1"><b style="color:${r[3]}">${r[0]}</b>${fmt(r[2])}× income</div><b>${oneIn(o[i]/RARER[wi])}</b></div>`).join("");
 }
 $("ups").innerHTML=UPS.map(u=>`<button class="row buy" id="u_${u[0]}"><div><b>${u[1]}</b><span></span></div><strong></strong></button>`).join("");
-for(const u of UPS)$("u_"+u[0]).onclick=()=>{if(flight||hatch||S.coins<cost(u)||S.up[u[0]]>=u[5])return;S.coins-=cost(u);S.up[u[0]]++;tone(440,.1,"triangle",.12,880);save();ui()};
+for(const u of UPS)$("u_"+u[0]).onclick=()=>{if(flight||hatch||S.coins<cost(u))return;S.coins-=cost(u);S.up[u[0]]++;tone(440,.1,"triangle",.12,880);save();ui()};
 $("train").onclick=e=>{if(!e.isTrusted)return;S.str+=perClick();tone(300,.05,"triangle",.08,500);ui()};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>document.querySelectorAll("nav button").forEach(o=>{o.classList.toggle("on",o===b);$(o.dataset.tab).hidden=o!==b}));
 $("throw").onclick=throwEgg;
@@ -408,7 +419,7 @@ function apply({cmd,n,text,author}){
  else if(cmd==="unlockall"){S.str=Math.max(S.str,1.25e6);for(const u of UPS)S.up[u[0]]=Math.max(S.up[u[0]],u[5])}
  else if(cmd==="announcement")banner("📢 "+text+(author?" — "+author:""));
  else if(cmd==="updateannouncement")banner("A new update is out. Please refresh the page to get it.",true);
- else if(LEVELS[cmd]){const u=UPS.find(u=>u[0]===LEVELS[cmd]);S.up[u[0]]=Math.max(0,Math.min(999,Math.floor(n)-1))}
+ else if(LEVELS[cmd]){const u=UPS.find(u=>u[0]===LEVELS[cmd]);S.up[u[0]]=Math.max(0,Math.floor(n)-1)}
  save();ui();
 }
 async function run(line){
@@ -426,6 +437,12 @@ async function run(line){
  try{if(all)await send(ev);else apply(ev);say(all?"Sent to everyone":"Done")}catch(e){say("Failed: "+e.message)}
 }
 $("run").onclick=()=>{run($("cmd").value);$("cmd").value=""};
+let everyone=false;
+const send_=(c,arg="")=>run((everyone?"global ":"")+c+" "+arg);
+document.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{everyone=!!b.dataset.all;document.querySelectorAll("[data-all]").forEach(o=>o.classList.toggle("on",o===b))});
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>send_(b.dataset.c,/coins|persec|strength/.test(b.dataset.c)?$("amt").value:""));
+$("setlvl").onclick=()=>send_($("which").value,$("lvl").value);
+$("ann").onclick=()=>send_("announcement",$("msg").value+" | "+$("by").value);
 const SETUP="Online features aren't set up yet: paste your Firebase config into index.html.";
 let offline=SETUP;
 function panel(open){
@@ -437,7 +454,7 @@ $("shut").onclick=()=>panel(false);
 $("auth").onclick=()=>banner(offline);
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="/"){e.preventDefault();panel($("admin").hidden)}});
 // stop the game's Space-to-launch shortcut while typing
-addEventListener("keydown",e=>{if(e.target.id==="cmd")e.stopImmediatePropagation()},true);
+addEventListener("keydown",e=>{if(e.target.closest?.("#admin"))e.stopImmediatePropagation()},true);
 addEventListener("keydown",e=>{if(e.target.id==="cmd"&&e.key==="Enter")$("run").click()},true);
 
 if(firebaseConfig.apiKey!=="PASTE_HERE")try{
