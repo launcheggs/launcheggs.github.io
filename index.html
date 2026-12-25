@@ -11,9 +11,9 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Sora,system-ui,sans-serif;background:radial-gradient(1000px 500px at 50% -10%,#1d2342,var(--bg)) fixed var(--bg);color:var(--text);padding:12px}
 [hidden]{display:none!important}
-main{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+main{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);max-width:560px;margin:0 auto}
 .col{display:flex;flex-direction:column;gap:12px;min-width:0}
-@media(min-width:860px){main{grid-template-columns:minmax(0,3fr) minmax(360px,2fr);height:calc(100dvh - 24px)}.col{min-height:0}.side{overflow:auto}.stage{flex:1;height:auto!important}}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1fr) 380px;height:calc(100dvh - 24px);max-width:1040px;width:100%;margin:0 auto}.col{min-height:0}.side{overflow:auto}.stage{flex:1;height:auto!important}}
 button{font-family:inherit;color:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
 button:disabled{cursor:default}
 .num{font-family:Unbounded,Sora,system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -52,7 +52,7 @@ h1{font:800 17px Unbounded,system-ui,sans-serif;letter-spacing:.04em}h1 span{col
 <div class="next"><div><span id="from"></span><span id="to"></span></div><div class="bar"><div id="prog"></div></div></div>
 
 <style>
-.actions{display:grid;gap:10px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
 #throw{font:800 22px Unbounded,system-ui,sans-serif;letter-spacing:.08em;padding:18px;border-radius:16px;background:linear-gradient(180deg,#ff7a45,#f0361f);box-shadow:0 6px 0 #9c1d10,0 10px 30px #ff5a3655}
 #throw:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 #9c1d10}
 #throw:disabled{opacity:.45}
