@@ -3,14 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Launch Eggs</title>
-<meta name="claude:search" content="An egg-launching idle pet game. Launch an egg through eight illustrated worlds, watch it crack open into creatures of different rarities and weights, earn coins from them and upgrade your strength. Dark, polished arcade style with animations and sound.">
+<meta name="claude:search" content="An egg-launching idle pet game. Launch an egg through illustrated worlds, train your strength, hatch creatures with rarities, sizes and mutations, earn coins from them and buy upgrades. Dark, polished arcade style with animations and sound.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Unbounded:wght@600;800&display=swap">
 <style>
 :root{--bg:#0b0d17;--panel:#141828;--line:#262c45;--text:#eef0fa;--mute:#8b92b3;--gold:#ffcc4d;--hot:#ff5a36}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Sora,system-ui,sans-serif;background:radial-gradient(1000px 500px at 50% -10%,#1d2342,var(--bg)) fixed var(--bg);color:var(--text);padding:12px}
-main{max-width:520px;margin:0 auto;display:grid;gap:12px}
+[hidden]{display:none!important}
+main{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(min-width:860px){main{grid-template-columns:minmax(0,3fr) minmax(360px,2fr);height:calc(100dvh - 24px)}.col{min-height:0}.side{overflow:auto}.stage{flex:1;height:auto!important}}
 button{font-family:inherit;color:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
 button:disabled{cursor:default}
 .num{font-family:Unbounded,Sora,system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -20,6 +23,7 @@ button:disabled{cursor:default}
 </head>
 <body>
 <main>
+<div class="col">
 <style>
 header{display:flex;justify-content:space-between;align-items:center}
 h1{font:800 17px Unbounded,system-ui,sans-serif;letter-spacing:.04em}h1 span{color:var(--gold)}
@@ -36,8 +40,8 @@ h1{font:800 17px Unbounded,system-ui,sans-serif;letter-spacing:.04em}h1 span{col
 </div>
 
 <style>
-.stage{position:relative;height:min(58vh,480px);min-height:340px;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 50px #0008}
-#c{display:block;width:100%;height:100%}
+.stage{position:relative;height:52vh;min-height:300px;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 50px #0008}
+#c{position:absolute;inset:0;display:block;width:100%;height:100%}
 #alt{position:absolute;top:16px;left:0;right:0;text-align:center;pointer-events:none;text-shadow:0 2px 14px #000b}
 #alt .num{font-size:30px;font-weight:800}#alt .label{color:#fff;display:block}
 .next{display:grid;gap:6px}.next div:first-child{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
@@ -61,14 +65,15 @@ h1{font:800 17px Unbounded,system-ui,sans-serif;letter-spacing:.04em}h1 span{col
 </style>
 <div class="actions">
 <button id="throw">LAUNCH</button>
-<button id="up"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffcc4d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13l6-6 6 6M6 19l6-6 6 6"/></svg><span class="mid"><span class="t">STRENGTH <span id="lvl"></span></span><span class="s" id="gain" style="display:block"></span></span><span class="num" id="cost"></span></button>
+<button id="train">TRAIN<small id="gain"></small></button>
 </div>
 
+</div><div class="col side">
 <style>
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--panel);border-radius:12px;padding:4px;margin-top:4px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--panel);border-radius:12px;padding:4px;margin-top:4px}
 nav button{background:none;padding:9px;border-radius:9px;font-size:13px;font-weight:600;color:var(--mute)}
 nav button.on{background:var(--line);color:var(--text)}
-#farm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#farm{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .slot{background:var(--panel);border:1px solid var(--line);border-bottom:3px solid var(--c,var(--line));border-radius:14px;text-align:center;padding:6px 3px 8px;min-height:112px;font-size:11px;display:grid;align-content:center}
 .slot img{width:100%;max-width:74px;margin:0 auto}.slot b{color:var(--c)}
 .row{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:12px;color:var(--mute)}
@@ -76,12 +81,17 @@ nav button.on{background:var(--line);color:var(--text)}
 .swatch{width:54px;height:40px;border-radius:9px;flex:none}
 .locked{opacity:.4}
 #reset{background:none;color:var(--mute);font-size:12px;padding:8px;text-decoration:underline}
+.buy{width:100%;text-align:left;border:1px solid var(--line)}.buy div{flex:1}.buy:not(:disabled){border-color:var(--gold)}.buy:disabled{opacity:.55}
+#train{font:800 18px Unbounded,system-ui,sans-serif;padding:16px;border-radius:16px;background:var(--panel);border:2px solid var(--gold)}#train:active{transform:scale(.97)}#train small{display:block;font:400 12px Sora,sans-serif;color:var(--mute);margin-top:4px}
+#card button+button{margin-top:8px}#swap{width:100%;background:var(--gold);color:#241800;font-weight:700;border-radius:12px;padding:13px}#card{max-height:70%;overflow:auto}
 </style>
-<nav><button data-tab="farm" class="on">Farm</button><button data-tab="worlds">Worlds</button><button data-tab="odds">Rarities</button></nav>
+<nav><button data-tab="farm" class="on">Farm</button><button data-tab="ups">Upgrades</button><button data-tab="worlds">Worlds</button><button data-tab="odds">Rarities</button></nav>
 <section id="farm"></section>
+<section id="ups" hidden></section>
 <section id="worlds" hidden></section>
 <section id="odds" hidden></section>
 <button id="reset">Start over</button>
+</div>
 </main>
 
 <style>
@@ -103,28 +113,48 @@ nav button.on{background:var(--line);color:var(--text)}
 <script>
 const WORLDS=[
 {n:"Meadow",h:0,kg:1,sky:["#4aa8ff","#d5f1ff"],land:["#8fd66b","#4fae4a","#2f7d3a"],pet:"Mossbun",col:"#9bdc6a"},
-{n:"Elder Forest",h:30,kg:4,sky:["#12505a","#a6e3b0"],land:["#2f7d58","#1c5a44","#0f3a30"],pet:"Sprigfox",col:"#ff9d52"},
-{n:"Cloud Kingdom",h:150,kg:15,sky:["#5b6fe6","#ffd9c7"],land:["#ffe9f0","#fff6f8","#ffffff"],pet:"Puffwing",col:"#f7f4ff"},
-{n:"Stratosphere",h:600,kg:60,sky:["#070b2e","#4d8fe0"],land:["#2a6fd0","#1d52a8","#123a7a"],pet:"Skyfin",col:"#55c8f2"},
-{n:"The Moon",h:2500,kg:220,sky:["#02030a","#1c2040"],land:["#b9bccd","#8b8fa6","#5d6178"],pet:"Lunite",col:"#c9cbf5"},
-{n:"Mars",h:10000,kg:800,sky:["#2b0d14","#e07a4a"],land:["#c4552f","#943a22","#622318"],pet:"Emberhorn",col:"#ff6a45"},
-{n:"Saturn",h:40000,kg:3000,sky:["#140b2b","#7a5570"],land:["#d9b77c","#a98655","#6e5438"],pet:"Ringling",col:"#f0c56d"},
-{n:"Galaxy Core",h:150000,kg:11000,sky:["#02010a","#3b1066"],land:["#7a2fd0","#4b1a8f","#24094d"],pet:"Voidkit",col:"#9a6bff"}];
-const R=[["Common",0,1,"#a9b0c6"],["Uncommon",.25,1.6,"#4fd97c"],["Rare",.1,3,"#3da5ff"],["Epic",.02,7,"#b46bff"],["Legendary",.004,18,"#ffab2e"],["Mythic",.0005,50,"#ff4d6d"],["Cosmic",.00004,150,"#3ff2e0"],["Secret",.000001,1000,"#ffffff"]];
-R[0][1]=1-R.slice(1).reduce((a,r)=>a+r[1],0);
-const PRE=["Wild","Freckled","Azure","Violet","Amber","Ruby","Astral","Obsidian"];
+{n:"Elder Forest",h:60,kg:4,sky:["#12505a","#a6e3b0"],land:["#2f7d58","#1c5a44","#0f3a30"],pet:"Sprigfox",col:"#ff9d52"},
+{n:"Cloud Kingdom",h:300,kg:15,sky:["#5b6fe6","#ffd9c7"],land:["#ffe9f0","#fff6f8","#ffffff"],pet:"Puffwing",col:"#f7f4ff"},
+{n:"Stratosphere",h:1200,kg:60,sky:["#070b2e","#4d8fe0"],land:["#2a6fd0","#1d52a8","#123a7a"],pet:"Skyfin",col:"#55c8f2"},
+{n:"The Moon",h:4500,kg:220,sky:["#02030a","#1c2040"],land:["#b9bccd","#8b8fa6","#5d6178"],pet:"Lunite",col:"#c9cbf5"},
+{n:"Mars",h:15000,kg:800,sky:["#2b0d14","#e07a4a"],land:["#c4552f","#943a22","#622318"],pet:"Emberhorn",col:"#ff6a45"},
+{n:"Saturn",h:45000,kg:3000,sky:["#140b2b","#7a5570"],land:["#d9b77c","#a98655","#6e5438"],pet:"Ringling",col:"#f0c56d"},
+{n:"Galaxy Core",h:130000,kg:11000,sky:["#02010a","#3b1066"],land:["#7a2fd0","#4b1a8f","#24094d"],pet:"Voidkit",col:"#9a6bff"},
+{n:"Black Hole",h:350000,kg:22000,sky:["#000000","#3a1a05"],land:["#8a3d0a","#4a1f06","#1f0d03"]},
+{n:"Crystal Moon",h:900000,kg:44000,sky:["#021a22","#1f7f8f"],land:["#a6f0f5","#55b8c9","#2b6f85"]},
+{n:"Dream Realm",h:2200000,kg:88000,sky:["#7b4fc9","#ffc2e8"],land:["#ffd6f5","#e9d2ff","#ffffff"]},
+{n:"World's End",h:5000000,kg:170000,sky:["#000000","#3d0014"],land:["#6b0f2a","#3a0617","#17020a"]}];
+const R=[["Common",.7,1,"#a9b0c6"],["Uncommon",.2,1.5,"#4fd97c"],["Rare",.07,2.5,"#3da5ff"],["Epic",.022,4,"#b46bff"],["Legendary",.006,7,"#ffab2e"],["Mythic",.0015,12,"#ff4d6d"],["Ancient",.0004,20,"#2fd9a8"],["Celestial",.0001,35,"#8fd8ff"],["Cosmic",.000025,60,"#3ff2e0"],["Divine",.000005,100,"#fff0a8"],["Secret",.000001,250,"#ffffff"]];
+const PRE=["Wild","Freckled","Azure","Violet","Amber","Ruby","Elder","Starlit","Astral","Holy","Obsidian"],ART=[0,1,2,3,4,5,5,6,6,6,7];
+const BASE=[1,3,9,25,70,200,550,1500,4000,11000,30000,80000],RARER=[1,4,15,60,250,1000,4000,15000,60000,250000,1000000,4000000];
+// [name, chance, multiplier, colour or draw scale]
+const SIZE=[["Normal",.695,1,1],["Small",.12,.6,.75],["Big",.1,1.5,1.12],["Huge",.055,2.5,1.22],["Massive",.022,4,1.3],["Giant",.008,7,1.4]];
+const MUT=[["",.88,1],["Silver",.06,1.3,"#c9d3df"],["Gold",.035,1.6,"#ffd23f"],["Amber",.018,2,"#ff8c1a"],["Scarlet",.007,3,"#e3172f"]];
+function odds(w){const L=1+w*.08+S.up.luck*.03,a=R.map((r,i)=>r[1]*L**i),t=a.reduce((x,y)=>x+y);return a.map(x=>x/t)}
+const mutOdds=()=>{const a=MUT.map((x,i)=>i?x[1]*(1+S.up.mut*.15):0);a[0]=1-a.reduce((x,y)=>x+y);return a};
+const chance=p=>odds(p.w)[p.r]*SIZE[p.s][1]*mutOdds()[p.m]/RARER[p.w];
+const inc=p=>BASE[p.w]*R[p.r][2]*Math.sqrt(p.kg/WORLDS[p.w].kg)*MUT[p.m][2];
+const animal=p=>p.sp??(p.a??p.w)*3;
+const nameOf=p=>[MUT[p.m][0],p.s?SIZE[p.s][0]:"",PRE[p.r],PETS[animal(p)][0]].filter(Boolean).join(" ");
 const oneIn=p=>"1 in "+(1/p<10?(1/p).toFixed(1).replace(".0",""):fmt(Math.round(1/p)));
-function fmt(n){const u=["","K","M","B","T"];let i=0;while(n>=1000&&i<4){n/=1000;i++}return (i||n<10&&n%1?+n.toFixed(1):Math.floor(n))+u[i]}
+function fmt(n){const u=["","K","M","B","T","Qa"];let i=0;while(n>=1000&&i<5){n/=1000;i++}return (i||n<10&&n%1?+n.toFixed(1):Math.floor(n))+u[i]}
 const $=id=>document.getElementById(id);
-const KEY="eggLaunch1",fresh=()=>({coins:0,level:0,pets:[],best:0,throws:0,mute:false});
-let S=fresh();try{S={...S,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
+const KEY="eggLaunch1",fresh=()=>({v:2,coins:0,str:0,up:{power:0,auto:0,slots:0,luck:0,mut:0,coin:0},pets:[],pending:null,best:0,throws:0,mute:false});
+function load(d){
+ if(d.v!==2&&d.pets){const old=[1,1.6,3,7,18,50,150,1000];d.str=Math.round(Math.max(0,10*1.25**(d.level||0)-10)**(1/1.6));
+  d.pets=d.pets.map(p=>({w:p.w,r:p.r===7?10:p.r===6?8:p.r,s:0,m:0,kg:+(p.kg/old[p.r]).toFixed(1)}));d.v=2}
+ return{...fresh(),...d,up:{...fresh().up,...d.up}}}
+let S=fresh();try{S=load(JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const heightAt=l=>10*Math.pow(1.25,l),maxH=()=>heightAt(S.level);
-const cost=()=>Math.round(15*Math.pow(1.38,S.level));
-const income=()=>S.pets.reduce((a,p)=>a+p.kg,0);
+const heightAt=n=>10+n**1.1,maxH=()=>heightAt(Math.floor(S.str));
+const perClick=()=>1+S.up.power,slots=()=>8+S.up.slots*2;
+const income=()=>S.pets.reduce((a,p)=>a+inc(p),0)*(1+S.up.coin*.2),price=p=>Math.max(5,Math.round(inc(p)*20));
+// key, name, effect, base cost, growth, max level
+const UPS=[["power","Upgrade strength",()=>`+${fmt(perClick())} strength per click`,100,1.6,50],["auto","Autoclicker",()=>`${S.up.auto} clicks per second`,500,1.8,20],["slots","Bigger farm",()=>`${slots()} pet spaces`,1000,5,8],["luck","Lucky eggs",()=>`Better rarity odds, level ${S.up.luck}`,1500,2.5,20],["mut","Mutation luck",()=>`${Math.round((1-mutOdds()[0])*100)}% mutation chance`,2000,2.4,20],["coin","Coin boost",()=>`+${S.up.coin*20}% pet income`,1000,2.4,20]];
+const cost=u=>Math.round(u[3]*u[4]**S.up[u[0]]);
 const worldAt=h=>WORLDS.reduce((a,w,i)=>h>=w.h?i:a,0);
-function roll(){let x=Math.random();for(let i=R.length-1;i>0;i--){if(x<R[i][1])return i;x-=R[i][1]}return 0}
-function makePet(w){const r=roll();return{w,r,kg:+(WORLDS[w].kg*R[r][2]*(.75+Math.random()*.5)).toFixed(1)}}
+function pick(a){let x=Math.random();for(let i=0;i<a.length;i++){if((x-=a[i])<0)return i}return 0}
+function makePet(w){const s=pick(SIZE.map(x=>x[1]));return{w,sp:3*(w&&Math.random()<.2?Math.floor(Math.random()*w):w)+Math.floor(Math.random()*3),r:pick(odds(w)),s,m:pick(mutOdds()),kg:+(WORLDS[w].kg*SIZE[s][2]*(.75+Math.random()*.5)).toFixed(1)}}
 
 // ---------- drawing helpers ----------
 const TAU=Math.PI*2;
@@ -135,25 +165,26 @@ function glow(g,x,y,rad,col,a=.8){const q=g.createRadialGradient(x,y,0,x,y,rad);
 function star(g,x,y,s,f){poly(g,[[x,y-s],[x+s*.25,y-s*.25],[x+s,y],[x+s*.25,y+s*.25],[x,y+s],[x-s*.25,y+s*.25],[x-s,y],[x-s*.25,y-s*.25]],f)}
 
 // ---------- creatures (drawn in a 200x200 box centred on 0,0) ----------
-function drawPet(g,w,r,t=0){
- let base=WORLDS[w].col;const tier=R[r][3];
- if(r===7)base="#1c1830";else if(r===6)base="#2c3f8f";else if(r===5)base="#e8476a";else if(r===4)base="#ffc34a";else if(r===3)base="#a878f0";else if(r===2)base="#5ba8f5";
+const PETS=[["Mossbun","#9bdc6a","0"],["Daisycub","#f6e27a","2"],["Pebblepup","#c9a57b","6"],["Sprigfox","#ff9d52","1"],["Barkling","#a9764f","5"],["Glowmoth","#8fe3b0","42"],["Puffwing","#f7f4ff","2"],["Nimbat","#b9c4ff","13"],["Sunlamb","#ffe3a3","20"],["Skyfin","#55c8f2","3"],["Jetray","#7c8cff","34"],["Aurorabun","#7df0c8","02"],["Lunite","#c9cbf5","4"],["Craterkit","#9a9db5","14"],["Moonhop","#e8e6ff","04"],["Emberhorn","#ff6a45","5"],["Dustfox","#d98a4e","15"],["Magmapup","#b8321f","56"],["Ringling","#f0c56d","6"],["Cometail","#8fd0ff","67"],["Orbun","#e9a6c9","06"],["Voidkit","#9a6bff","7"],["Nebulark","#ff6fd0","37"],["Quasaur","#5d7bff","57"],["Gravling","#6b4a3a","75"],["Flarefin","#ff9a1f","35"],["Eclipsa","#453a63","46"],["Shardling","#6fe0e8","54"],["Prismew","#c7a2ff","16"],["Geodon","#4aa39a","53"],["Dozebun","#ffb8dc","024"],["Wispurr","#b8fff0","72"],["Lullowl","#d4b3ff","31"],["Endwyrm","#a3123f","573"],["Nullpaw","#3b3346","147"],["Omegon","#e8d9c0","5467"]];
+function drawPet(g,w,rr,t=0,m=0){
+ let base=PETS[w][1];const F=PETS[w][2],has=n=>F.includes(n);const tier=R[rr][3],r=ART[rr];
+ if(rr===10)base="#1c1830";if(m)base=MUT[m][3];
  const dark=shade(base,-.35),light=shade(base,.55),bob=Math.sin(t/350)*4;
  if(r>=4)glow(g,0,0,100,tier,.55);
  g.save();g.translate(0,bob);
  ell(g,0,72-bob,52,9,"#0004");
  if(r>=4)for(const s of[-1,1]){g.save();g.scale(s,1);g.rotate(Math.sin(t/160)*.09);poly(g,[[40,0],[96,-44],[82,-14],[94,-8],[74,6],[82,16],[42,28]],light);g.restore()}
  for(const s of[-1,1]){g.save();g.scale(s,1);
-  if(w===0){ell(g,30,-60,14,36,base,.35);ell(g,30,-60,6,25,"#ffb3c4",.35)}
-  if(w===1){poly(g,[[14,-38],[52,-80],[54,-22]],base);poly(g,[[25,-40],[47,-66],[47,-32]],dark)}
-  if(w===2){[[50,10,18],[60,-6,14],[66,12,11]].forEach(c=>ell(g,c[0],c[1],c[2],c[2],"#fff"))}
-  if(w===3){poly(g,[[42,0],[86,-10],[62,14],[80,34],[40,28]],dark)}
-  if(w===4){g.strokeStyle=dark;g.lineWidth=5;g.beginPath();g.moveTo(18,-42);g.quadraticCurveTo(22,-72,42,-72);g.stroke();ell(g,43,-72,9,9,"#fff6a8")}
-  if(w===5){poly(g,[[16,-40],[54,-78],[46,-22]],"#ffe4bf")}
-  if(w===6){ell(g,34,-42,16,20,base,.5)}
-  if(w===7){g.strokeStyle=base;g.lineWidth=11;g.lineCap="round";for(const [a,b] of[[20,0],[40,1.6]]){g.beginPath();g.moveTo(a,40);g.quadraticCurveTo(a+22+Math.sin(t/240+b)*9,64,a+12,78);g.stroke()}poly(g,[[14,-40],[50,-76],[52,-24]],base)}
+  if(has(0)){ell(g,30,-60,14,36,base,.35);ell(g,30,-60,6,25,"#ffb3c4",.35)}
+  if(has(1)){poly(g,[[14,-38],[52,-80],[54,-22]],base);poly(g,[[25,-40],[47,-66],[47,-32]],dark)}
+  if(has(2)){[[50,10,18],[60,-6,14],[66,12,11]].forEach(c=>ell(g,c[0],c[1],c[2],c[2],"#fff"))}
+  if(has(3)){poly(g,[[42,0],[86,-10],[62,14],[80,34],[40,28]],dark)}
+  if(has(4)){g.strokeStyle=dark;g.lineWidth=5;g.beginPath();g.moveTo(18,-42);g.quadraticCurveTo(22,-72,42,-72);g.stroke();ell(g,43,-72,9,9,"#fff6a8")}
+  if(has(5)){poly(g,[[16,-40],[54,-78],[46,-22]],"#ffe4bf")}
+  if(has(6)){ell(g,34,-42,16,20,base,.5)}
+  if(has(7)){g.strokeStyle=base;g.lineWidth=11;g.lineCap="round";for(const [a,b] of[[20,0],[40,1.6]]){g.beginPath();g.moveTo(a,40);g.quadraticCurveTo(a+22+Math.sin(t/240+b)*9,64,a+12,78);g.stroke()}poly(g,[[14,-40],[50,-76],[52,-24]],base)}
   g.restore()}
- if(w===6){g.strokeStyle=shade("#f0c56d",-.2);g.lineWidth=9;g.beginPath();g.ellipse(0,14,86,24,-.16,Math.PI,TAU);g.stroke()}
+ if(has(6)){g.strokeStyle=shade("#f0c56d",-.2);g.lineWidth=9;g.beginPath();g.ellipse(0,14,86,24,-.16,Math.PI,TAU);g.stroke()}
  const grad=g.createRadialGradient(-20,-24,8,0,6,72);grad.addColorStop(0,light);grad.addColorStop(.55,base);grad.addColorStop(1,dark);
  ell(g,0,10,56,56,grad);ell(g,0,34,32,24,light+"cc");
  ell(g,-24,62,16,10,dark);ell(g,24,62,16,10,dark);
@@ -161,18 +192,19 @@ function drawPet(g,w,r,t=0){
  const blink=(t%3200)<120;
  for(const x of[-20,20]){if(blink){g.fillStyle="#171327";g.fillRect(x-9,-3,18,4)}else{ell(g,x,-2,11,14,"#171327");ell(g,x+4,-8,4.5,4.5,"#fff");ell(g,x-3,5,2,2,"#fff")}
   ell(g,x*1.7,15,8,5,"#ff6f8f77")}
- if(w===3){poly(g,[[-10,12],[10,12],[0,27]],"#ffb52e")}else{g.strokeStyle=r===7?"#fff":"#171327";g.lineWidth=3;g.lineCap="round";g.beginPath();g.arc(-5,15,5,0,Math.PI);g.moveTo(10,15);g.arc(5,15,5,0,Math.PI);g.stroke()}
- if(w===1){ell(g,8,-54,17,8,"#63d471",-.6)}
- if(w===6){g.strokeStyle="#f0c56d";g.lineWidth=9;g.beginPath();g.ellipse(0,14,86,24,-.16,0,Math.PI);g.stroke()}
+ if(has(3)){poly(g,[[-10,12],[10,12],[0,27]],"#ffb52e")}else{g.strokeStyle=r===7?"#fff":"#171327";g.lineWidth=3;g.lineCap="round";g.beginPath();g.arc(-5,15,5,0,Math.PI);g.moveTo(10,15);g.arc(5,15,5,0,Math.PI);g.stroke()}
+ if(has(1)){ell(g,8,-54,17,8,"#63d471",-.6)}
+ if(has(6)){g.strokeStyle="#f0c56d";g.lineWidth=9;g.beginPath();g.ellipse(0,14,86,24,-.16,0,Math.PI);g.stroke()}
  if(r===3||r===4)poly(g,[[-10,-42],[0,-72],[10,-42]],tier);
  if(r===5){g.strokeStyle="#ffe27a";g.lineWidth=6;g.beginPath();g.ellipse(0,-66,30,8,0,0,TAU);g.stroke()}
  if(r>=6){poly(g,[[-26,-40],[-30,-72],[-12,-56],[0,-82],[12,-56],[30,-72],[26,-40]],r===7?`hsl(${t/8%360} 95% 65%)`:"#ffe27a")}
  if(r===7){g.strokeStyle=`hsl(${t/6%360} 95% 65%)`;g.lineWidth=4;g.beginPath();g.arc(0,10,58,0,TAU);g.stroke()}
  g.restore();
  if(r>=2)for(let i=0;i<r;i++){const a=t/900+i*TAU/r;star(g,Math.cos(a)*86,Math.sin(a)*70,3+(i%3)*2,tier)}
+ if(m)for(let i=0;i<5;i++){const a=i*1.26-t/700;star(g,Math.cos(a)*62,Math.sin(a)*58,5+3*Math.abs(Math.sin(t/300+i)),shade(MUT[m][3],.6))}
 }
 const thumbs={};
-function thumb(w,r){const k=w+"-"+r;if(!thumbs[k]){const c=document.createElement("canvas");c.width=c.height=200;const g=c.getContext("2d");g.translate(100,104);drawPet(g,w,r,500);thumbs[k]=c.toDataURL()}return thumbs[k]}
+function thumb(p){const w=animal(p),{r,m}=p,k=w+"-"+r+"-"+m;if(!thumbs[k]){const c=document.createElement("canvas");c.width=c.height=200;const g=c.getContext("2d");g.translate(100,104);drawPet(g,w,r,500,m);thumbs[k]=c.toDataURL()}return thumbs[k]}
 
 function drawEgg(g,x,y,s,rot,cracks=0,col="#ffcc4d"){
  g.save();g.translate(x,y);g.rotate(rot);g.scale(s,s);
@@ -190,7 +222,7 @@ const rnd=(i,k=1)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.f
 function hills(g,W,y,amp,col,seed){g.beginPath();g.moveTo(0,9999);for(let x=0;x<=W+20;x+=20)g.lineTo(x,y+Math.sin(x/90+seed)*amp+Math.sin(x/37+seed*3)*amp*.35);g.lineTo(W+20,9999);g.fillStyle=col;g.fill()}
 function cloud(g,x,y,s,f){[[0,0,22],[26,-12,28],[55,0,20],[27,6,26]].forEach(c=>ell(g,x+c[0]*s,y+c[1]*s,c[2]*s,c[2]*s*.8,f))}
 function world(g,W,H,w,t,off){
- const d=WORLDS[w],sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,d.sky[0]);sky.addColorStop(1,d.sky[1]);g.fillStyle=sky;g.fillRect(0,0,W,H);
+ const d=WORLDS[w],sky=g.createLinearGradient(0,0,0,H);if(w>7)w=[7,4,2,7][w-8];sky.addColorStop(0,d.sky[0]);sky.addColorStop(1,d.sky[1]);g.fillStyle=sky;g.fillRect(0,0,W,H);
  if(w>=3)for(let i=0;i<90;i++){g.globalAlpha=.35+.65*Math.abs(Math.sin(t/700+i));ell(g,rnd(i)*W,rnd(i,2)*H*.8,rnd(i,3)*1.6+.3,rnd(i,3)*1.6+.3,"#fff")}g.globalAlpha=1;
  if(w===0){glow(g,W*.78,H*.2,90,"#fff3b0");ell(g,W*.78,H*.2,30,30,"#fff6c2")}
  if(w<3)for(let i=0;i<5;i++)cloud(g,(rnd(i,4)*W+t*.008*(1+i%3))%(W+160)-80,H*(.1+rnd(i,5)*.45),.6+rnd(i,6),"#ffffffb0");
@@ -258,19 +290,25 @@ function throwEgg(){
 }
 function land(){
  const w=worldAt(flight.target),pet=makePet(w);S.throws++;S.best=Math.max(S.best,flight.target);flight=null;
- S.pets.push(pet);S.pets.sort((a,b)=>b.kg-a.kg);let note="Added to your farm";
- if(S.pets.length>8){const out=S.pets.pop(),bonus=Math.round(out.kg*5);S.coins+=bonus;note=out===pet?`Farm full of heavier pets: sold for ${fmt(bonus)} coins`:`Added to your farm. Lightest pet sold for ${fmt(bonus)} coins`}
- save();
- hatch={pet,note,t:performance.now(),boost:0,stage:0,bits:[],open:0};
- $("hatch").style.display="block";$("hint").style.display="";$("card").className="";ui();
+ if(S.pets.length<slots()){S.pets.push(pet);S.pets.sort((a,b)=>inc(b)-inc(a))}else S.pending=pet;
+ save();openHatch(pet);
 }
+function openHatch(pet){hatch={pet,t:performance.now(),boost:0,stage:0,bits:[],open:0};$("hatch").style.display="block";$("hint").style.display="";$("card").className="";ui()}
+function cardButtons(){
+ const p=hatch.pet;if(S.pending!==p)return`<div id="note">Added to your farm</div><button id="ok">Collect</button>`;
+ const low=[...S.pets].sort((a,b)=>a.r-b.r||inc(a)-inc(b))[0];hatch.low=low;
+ return`<div id="note">Your farm is full. Sell one to continue.</div><button id="swap">Sell ${nameOf(low)} (${fmt(inc(low))}/s) for ${fmt(price(low))}, keep new pet</button><button id="ok">Sell new pet for ${fmt(price(p))}</button>`}
+function finish(swap){
+ if(!hatch)return;const p=S.pending;
+ if(p){const out=swap?hatch.low:p;if(swap){S.pets.splice(S.pets.indexOf(out),1,p);S.pets.sort((a,b)=>inc(b)-inc(a))}S.coins+=price(out);S.pending=null;save()}
+ close()}
 function burst(){
  const p=hatch.pet,col=R[p.r][3];hatch.open=performance.now();$("hint").style.display="none";
  for(let i=0;i<60+p.r*20;i++){const a=Math.random()*TAU,v=3+Math.random()*9;hatch.bits.push({x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,rot:a,s:i<14?14+Math.random()*16:2+Math.random()*5,shell:i<14,c:i%3?col:"#fff"})}
  tone(120,.4,"square",.12,40);[523,659,784,1047,1319,1568].slice(0,3+Math.min(p.r,3)).forEach((f,i)=>tone(f,.5,"triangle",.11,f,.08+i*.09));
  const c=$("card");c.style.setProperty("--c",col);
- c.innerHTML=`<div class="tier">${R[p.r][0]}</div><div class="pname">${PRE[p.r]} ${WORLDS[p.w].pet}</div><div class="facts"><div><span class="label">Chance</span><b>${oneIn(R[p.r][1])}</b></div><div><span class="label">Weight</span><b>${fmt(p.kg)} kg</b></div><div><span class="label">Earns</span><b>${fmt(p.kg)}/s</b></div></div><div id="note">${hatch.note}</div><button id="ok">Collect</button>`;
- $("ok").onclick=close;
+ c.innerHTML=`<div class="tier">${R[p.r][0]}</div><div class="pname">${nameOf(p)}</div><div class="facts"><div><span class="label">Chance</span><b>${oneIn(chance(p))}</b></div><div><span class="label">Weight</span><b>${fmt(p.kg)} kg</b></div><div><span class="label">Earns</span><b>${fmt(inc(p))}/s</b></div></div>${cardButtons()}`;
+ $("ok").onclick=()=>finish(false);if($("swap"))$("swap").onclick=()=>finish(true);
  setTimeout(()=>{if(hatch){c.className="show";$("ok").focus({preventScroll:true})}},calm?0:550);
 }
 function close(){hatch=null;$("hatch").style.display="none";ui()}
@@ -290,7 +328,7 @@ function hatchScene(now){
  h.save();h.translate(cx,cy);h.rotate(now/3000);h.globalAlpha=.16+Math.min(p.r,5)*.02;for(let i=0;i<14;i++){h.rotate(TAU/14);poly(h,[[0,0],[-36,-W],[36,-W]],col)}h.restore();h.globalAlpha=1;
  glow(h,cx,cy,190*k,col,.65);
  const pop=calm?1:e<.6?1+Math.sin(e/.6*Math.PI)*.35-Math.pow(1-e/.6,3):1;
- h.save();h.translate(cx,cy);h.scale(1.45*k*pop,1.45*k*pop);drawPet(h,p.w,p.r,now);h.restore();
+ h.save();h.translate(cx,cy);const z=1.3*k*pop*SIZE[p.s][3];h.scale(z,z);drawPet(h,animal(p),p.r,now,p.m);h.restore();
  hatch.bits.forEach(b=>{b.x+=b.vx;b.y+=b.vy;b.vy+=.22;b.rot+=.1;if(e>2.2)return;h.globalAlpha=Math.max(0,1-e/2.2);h.save();h.translate(cx+b.x,cy+b.y);h.rotate(b.rot);
   if(b.shell)poly(h,[[-b.s,0],[0,-b.s*.8],[b.s*.8,b.s*.5]],"#f3e3c3");else star(h,0,0,b.s,b.c);h.restore()});
  h.globalAlpha=Math.max(0,1-e*3);h.fillStyle="#fff";h.fillRect(0,0,W,H);h.globalAlpha=1;
@@ -301,29 +339,31 @@ let key="";
 function ui(){
  const busy=!!(flight||hatch),mh=maxH(),wi=worldAt(mh),nx=WORLDS[wi+1];
  $("coins").textContent=fmt(S.coins);$("income").textContent="+"+fmt(income());
- $("lvl").textContent="LV "+(S.level+1);$("gain").textContent=`${fmt(Math.round(mh))} m → ${fmt(Math.round(heightAt(S.level+1)))} m`;
- $("cost").textContent=fmt(cost());$("up").disabled=busy||S.coins<cost();$("throw").disabled=busy;
- $("mute").textContent=S.mute?"Sound off":"Sound on";
- $("from").textContent=`${WORLDS[wi].n} · ${fmt(Math.round(mh))} m`;$("to").textContent=nx?`Next: ${nx.n} ${fmt(nx.h)} m`:"Final world reached";
- $("prog").style.width=(nx?Math.max(3,Math.log(mh/(WORLDS[wi].h||10))/Math.log(nx.h/(WORLDS[wi].h||10))*100):100)+"%";
- const k=JSON.stringify([S.pets,wi]);if(k===key)return;key=k;
- $("farm").innerHTML=Array.from({length:8},(_,i)=>{const p=S.pets[i];return p?`<div class="slot" style="--c:${R[p.r][3]}"><img alt="${PRE[p.r]} ${WORLDS[p.w].pet}" src="${thumb(p.w,p.r)}"><b>${R[p.r][0]}</b><span>${fmt(p.kg)} kg</span></div>`:`<div class="slot" style="color:var(--mute)">Empty</div>`}).join("");
- $("worlds").innerHTML=WORLDS.map((w,i)=>`<div class="row ${i>wi?"locked":""}"><div class="swatch" style="background:linear-gradient(${w.sky[0]},${w.sky[1]} 60%,${w.land[1]} 61%)"></div><div style="flex:1"><b>${w.n}</b>${fmt(w.h)} m · ${w.pet}</div><span>${i>wi?"Locked":"~"+fmt(w.kg)+" kg+"}</span></div>`).join("");
+ $("gain").textContent=`+${fmt(perClick())} per click. Strength ${fmt(Math.floor(S.str))}`;
+ $("throw").disabled=busy;$("mute").textContent=S.mute?"Sound off":"Sound on";
+ $("from").textContent=`${WORLDS[wi].n}, ${fmt(Math.round(mh))} m`;$("to").textContent=nx?`Next: ??? at ${fmt(nx.h)} m`:"Final world reached";
+ $("prog").style.width=(nx?Math.max(3,Math.min(100,(mh-WORLDS[wi].h)/(nx.h-WORLDS[wi].h)*100)):100)+"%";
+ for(const u of UPS){const b=$("u_"+u[0]),max=S.up[u[0]]>=u[5];b.disabled=busy||max||S.coins<cost(u);b.querySelector("span").textContent=u[2]();b.querySelector("strong").textContent=max?"Max":fmt(cost(u))}
+ const k=JSON.stringify([S.pets,wi,S.up.slots,S.up.luck]);if(k===key)return;key=k;
+ $("farm").innerHTML=Array.from({length:slots()},(_,i)=>{const p=S.pets[i];return p?`<div class="slot" style="--c:${R[p.r][3]}"><img alt="${nameOf(p)}" src="${thumb(p)}"><b>${R[p.r][0]}</b><span>${[MUT[p.m][0],SIZE[p.s][0]].filter(Boolean).join(" ")}</span><span>${fmt(p.kg)} kg, ${fmt(inc(p))}/s</span></div>`:`<div class="slot" style="color:var(--mute)">Empty</div>`}).join("");
+ $("worlds").innerHTML=WORLDS.map((w,i)=>i>wi?`<div class="row locked"><div class="swatch" style="background:var(--line)"></div><div style="flex:1"><b>???</b>${fmt(w.h)} m needed</div></div>`:`<div class="row"><div class="swatch" style="background:linear-gradient(${w.sky[0]},${w.sky[1]} 60%,${w.land[1]} 61%)"></div><div style="flex:1"><b>${w.n}</b>${PETS.slice(i*3,i*3+3).map(x=>x[0]).join(", ")}</div><span>${fmt(BASE[i])}/s base</span></div>`).join("");
+ const o=odds(wi);$("odds").innerHTML=R.map((r,i)=>`<div class="row" style="border-left:4px solid ${r[3]}"><div style="flex:1"><b style="color:${r[3]}">${r[0]}</b>${fmt(r[2])}× income</div><b>${oneIn(o[i]/RARER[wi])}</b></div>`).join("");
 }
-$("odds").innerHTML=R.map(r=>`<div class="row" style="border-left:4px solid ${r[3]}"><div style="flex:1"><b style="color:${r[3]}">${r[0]}</b>${r[2]}× weight</div><b>${oneIn(r[1])}</b></div>`).join("");
+$("ups").innerHTML=UPS.map(u=>`<button class="row buy" id="u_${u[0]}"><div><b>${u[1]}</b><span></span></div><strong></strong></button>`).join("");
+for(const u of UPS)$("u_"+u[0]).onclick=()=>{if(flight||hatch||S.coins<cost(u)||S.up[u[0]]>=u[5])return;S.coins-=cost(u);S.up[u[0]]++;tone(440,.1,"triangle",.12,880);save();ui()};
+$("train").onclick=()=>{S.str+=perClick();tone(300,.05,"triangle",.08,500);ui()};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>document.querySelectorAll("nav button").forEach(o=>{o.classList.toggle("on",o===b);$(o.dataset.tab).hidden=o!==b}));
 $("throw").onclick=throwEgg;
-$("up").onclick=()=>{if(!flight&&!hatch&&S.coins>=cost()){S.coins-=cost();S.level++;tone(440,.1,"triangle",.12,880);tone(660,.18,"triangle",.1,1320,.08);save();ui()}};
 $("hc").onclick=()=>{if(hatch&&!hatch.open)hatch.boost+=.4};
 $("mute").onclick=()=>{S.mute=!S.mute;save();ui()};
-addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();if(e.repeat)return;if(!hatch)throwEgg();else if(!hatch.open)hatch.boost+=.4;else if($("card").className)close()}});
+addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();if(e.repeat)return;if(!hatch)throwEgg();else if(!hatch.open)hatch.boost+=.4;else if($("card").className&&!S.pending)finish(false)}});
 let armed=0;
-$("reset").onclick=()=>{if(Date.now()-armed<3000){S=fresh();flight=null;armed=0;save();ui();$("reset").textContent="Start over"}else{armed=Date.now();$("reset").textContent="Tap again to erase everything";setTimeout(()=>$("reset").textContent="Start over",3000)}};
+$("reset").onclick=()=>{if(Date.now()-armed<3000){S=fresh();flight=null;close();armed=0;save();ui();$("reset").textContent="Start over"}else{armed=Date.now();$("reset").textContent="Tap again to erase everything";setTimeout(()=>$("reset").textContent="Start over",3000)}};
 let last=Date.now(),saved=last;
-setInterval(()=>{const n=Date.now();S.coins+=income()*Math.min((n-last)/1000,60);last=n;if(n-saved>3000){save();saved=n}ui()},200);
+setInterval(()=>{const n=Date.now();const dt=Math.min((n-last)/1000,60);S.coins+=income()*dt;S.str+=S.up.auto*perClick()*dt;last=n;if(n-saved>3000){save();saved=n}ui()},200);
 addEventListener("pagehide",save);
 function frame(now){scene(now);if(hatch)hatchScene(now);requestAnimationFrame(frame)}
-function start(d){if(d&&d.S)S=d.S;ui();requestAnimationFrame(frame)}
+function start(d){if(d&&d.S)S=load(d.S);ui();if(S.pending)openHatch(S.pending);requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
