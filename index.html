@@ -133,6 +133,7 @@ nav button.on{background:var(--line);color:var(--text)}
 <span class="label">Upgrade level</span><div class="g"><select id="which"><option value="strengthlevel">Strength</option><option value="autoclicklevel">Autoclicker</option><option value="biggerfarmlevel">Bigger farm</option><option value="lucklevel">Luck</option><option value="powerlevel">Power</option><option value="pettraderlevel">Pet trader</option><option value="quickhatchlevel">Quick hatch</option><option value="luckytapslevel">Lucky taps</option><option value="coinboostlevel">Coin boost</option></select><input id="lvl" type="number" min="1" placeholder="Level"><button id="setlvl" class="wide">Set level</button></div>
 <span class="label">Boost multiplier (1 = off)</span><div class="g"><input id="mult" class="wide" type="number" min="1" placeholder="e.g. 2 or 100"><button data-c="luck">Set luck</button><button data-c="power">Set power</button></div>
 <span class="label">Events</span><div class="g"><select id="evs" class="wide"></select><input id="mins" type="number" min="1" placeholder="Minutes (5)"><button id="evgo">Start event</button><button id="evstop" class="wide">Stop admin events</button></div>
+<span class="label">Give item</span><div class="g"><select id="items" class="wide"></select><button id="givego" class="wide">Give</button></div>
 <span class="label">Announcement</span><div class="g"><input id="msg" class="wide" placeholder="Message"><input id="by" placeholder="Author (optional)"><button id="ann">Announce</button></div>
 <div class="g"><button data-c="unlockall">Unlock all</button><button data-c="updateannouncement">Ask all to refresh</button></div>
 <span class="label">Or type a command</span><div class="g"><input id="cmd" placeholder="/addcoins 1000" autocomplete="off"><button id="run">Run</button></div><div id="log"></div></div>
@@ -170,6 +171,7 @@ function active(){const t=Date.now(),L=3600000,n=Math.floor(t/L),o={};if(t%L<180
  const a={};for(const k in o)a[k%EV.length]=o[k];EV.forEach((e,i)=>{const u=S.ev[eid(e)];if(u>t)a[i]=Math.max(u,a[i]||0)});return Object.entries(a).map(([i,u])=>({i:+i,e:EV[i],left:u-t}))}
 const SPC=[["Astral Rift","🥚","Astral Egg",.06,0,"#b9a6ff"],["Fortune Comet","🍀","Lucky Launch",.08,0,"#4dff9a"],["Windfall","💰","Money and muscle",1,0,"#ffd23f"],["Overcharge","🧃","Power Juice",.08,0,"#ff6ad5"],["Growth Spurt","🍄","Giant Spore",.08,0,"#a6e84a"]];
 const specials=()=>SPC.map((e,i)=>({i:100+i,e,left:(S.ev[eid(e)]||0)-Date.now()})).filter(a=>a.left>0);
+const GIVE={egg:["Astral Egg","astralegg"],luck:["Lucky Launch","luckylaunch"],power:["Power Juice","powerjuice"],giant:["Giant Spore","giantspore"]};
 const evChance=e=>Math.min(.5,e[3]*rolls(S.boost.luck,.3));
 function rollMut(){for(const a of active().sort(()=>Math.random()-.5))if(Math.random()<evChance(a.e))return a.e[6];return pick(mOdds())}
 const powerX=()=>1+S.up.charge*.1,power=p=>p.x||1,luckX=()=>(1+S.up.luck*.1).toFixed(1)+"x";
@@ -358,11 +360,13 @@ function scene(now){
  if(p>=1&&e>wind+flight.dur+.25)land();
 }
 
-function pickups(){return specials().filter(a=>Math.random()<a.e[3]).map(a=>a.e)}
+// luck (upgrade, boost and Lucky Launch) raises the Astral Egg chance, never above 30%
+const eggChance=(e,use={})=>Math.min(.3,e[3]*rolls((1+S.up.luck*.1)*S.boost.luck*(use.luck?100:1),.75));
+function pickups(use){return specials().filter(a=>Math.random()<(a.e[2]==="Astral Egg"?eggChance(a.e,use):a.e[3])).map(a=>a.e)}
 function throwEgg(){
  if(flight||hatch)return;const target=maxH();
  flight={t:performance.now(),target,w:0,flash:0,dur:Math.min(1.8+worldAt(target)*.45,4.8)};
- flight.use=S.next||{};S.next={};flight.got=pickups();
+ flight.use=S.next||{};S.next={};flight.got=pickups(flight.use);if(flight.use.egg&&!flight.got.includes(SPC[0]))flight.got.push(SPC[0]);
  tone(160,.35,"sawtooth",.1,900,.3);ui();
 }
 function land(){
@@ -438,7 +442,7 @@ function ui(){
   b.querySelector("small").textContent=next===now?"":"Next: "+next;b.querySelector("strong").textContent=fmt(c);b.querySelector("u").style.width=Math.min(100,S.coins/c*100)+"%"}
  S.coins=Math.min(S.coins,1e303);S.str=Math.min(S.str,1e303);
  const live=[...active(),...specials()],mmss=ms=>Math.floor(ms/60000)+":"+String(Math.floor(ms/1000)%60).padStart(2,"0"),tag=(c,t)=>`<span style="--c:${c}">${t}</span>`;
- const tags=[S.boost.luck>1?tag("#3ee680","🍀 x"+fmt(S.boost.luck)):"",S.boost.power>1?tag("#ffe14d","⚡ x"+fmt(S.boost.power)):"",...Object.keys(S.next||{}).map(k=>tag("#fff",{luck:"🍀 Next x100 luck",power:"🧃 Next x100 power",giant:"🍄 Next is Giant"}[k])),...live.map(a=>tag(a.e[5],`${a.e[1]} ${a.e[0]} ${mmss(a.left)}`))].join("");
+ const tags=[S.boost.luck>1?tag("#3ee680","🍀 x"+fmt(S.boost.luck)):"",S.boost.power>1?tag("#ffe14d","⚡ x"+fmt(S.boost.power)):"",...Object.keys(S.next||{}).map(k=>tag("#fff",{luck:"🍀 Next x100 luck",power:"🧃 Next x100 power",giant:"🍄 Next is Giant",egg:"🥚 Next is Astral"}[k])),...live.map(a=>tag(a.e[5],`${a.e[1]} ${a.e[0]} ${mmss(a.left)}`))].join("");
  if($("boosts").innerHTML!==tags)$("boosts").innerHTML=tags;
  const k=JSON.stringify([S.pets,wi,S.up.slots,S.up.luck,S.boost,live.map(a=>a.i)]);if(k===key)return;key=k;
  $("farm").innerHTML=Array.from({length:Math.max(S.pets.length,Math.min(slots(),S.pets.length+100))},(_,i)=>{const p=S.pets[i];return p?`<div class="slot" data-i="${i}" style="--c:${R[p.r][3]}"><img alt="${nameOf(p)}" src="${thumb(p)}"><b>${R[p.r][0]}</b><span>${[MUT[p.m][0],SIZE[p.s][0],power(p)>1?power(p)+"x":""].filter(Boolean).join(" ")}</span><span>${fmt(p.kg)} kg, ${fmt(inc(p))}/s</span></div>`:`<div class="slot" style="color:var(--mute)">Empty</div>`}).join("");
@@ -550,6 +554,7 @@ function apply({cmd,n,text,author}){
  else if(cmd==="luck"||cmd==="power"){S.boost={...S.boost,[cmd]:n};banner(n>1?`${cmd==="luck"?"🍀":"⚡"} x${fmt(n)} ${cmd} is on!`:`The ${cmd} boost has ended.`)}
  else if(cmd==="unlockall"){S.str=Math.max(S.str,1.25e6);for(const u of UPS)S.up[u[0]]=Math.max(S.up[u[0]],u[5])}
  else if(cmd==="event"){if(!text){S.ev={};banner("Admin events stopped.")}else if(n>Date.now()){const e=[...EV,...SPC].find(e=>eid(e)===text);if(e){S.ev={...S.ev,[text]:n};banner(`${e[1]} ${e[0]} has started!`)}}}
+ else if(cmd==="give"){if(GIVE[text]){S.next={...S.next,[text]:1};banner(`🎁 You got ${GIVE[text][0]}! It works on your next launch.`)}}
  else if(cmd==="announcement")banner("📢 "+text+(author?" — "+author:""));
  else if(cmd==="updateannouncement")banner("A new update is out. Please refresh the page to get it.",true);
  else if(LEVELS[cmd]){const u=UPS.find(u=>u[0]===LEVELS[cmd]);S.up[u[0]]=Math.max(0,Math.floor(n)-1)}
@@ -567,6 +572,7 @@ async function run(line){
  else if(cmd==="luck"||cmd==="power"){ev.n=Number((rest[0]||"").replace(/^x|x$/gi,""));if(!(ev.n>=1&&ev.n<=1e9))return say("Give a multiplier from 1 to 1000000000, e.g. /"+cmd+" x2 (x1 turns it off)")}
  else if(cmd==="event"){const a=rest.join("").toLowerCase(),mins=+(a.match(/[0-9.]+$/)?.[0]||5),name=a.replace(/[0-9.]+$/,"");
   if(name!=="stop"){const e=name==="random"?[...EV,...SPC][Math.floor(Math.random()*15)]:[...EV,...SPC].find(e=>eid(e)===name||e[2].toLowerCase().replace(/ /g,"")===name);if(!e)return say("Events: "+[...EV,...SPC].map(eid).join(", ")+", random, stop");ev.text=eid(e);ev.n=Date.now()+Math.min(mins,1440)*60000}}
+ else if(cmd==="give"){const a=rest.join("").toLowerCase();ev.text=Object.keys(GIVE).find(k=>k===a||GIVE[k][1]===a);if(!ev.text)return say("Items: "+Object.values(GIVE).map(x=>x[1]).join(", "))}
  else if(cmd==="announcement"){const [t,by=""]=rest.join(" ").split("|");if(!t.trim())return say("Write some text");ev.text=t.trim();ev.author=by.trim()}
  else if(cmd==="updateannouncement")all=true;
  else if(cmd!=="unlockall")return say("Unknown command");
@@ -578,6 +584,8 @@ const send_=(c,arg="")=>run((everyone?"global ":"")+c+" "+arg);
 document.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{everyone=!!b.dataset.all;document.querySelectorAll("[data-all]").forEach(o=>o.classList.toggle("on",o===b))});
 document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>send_(b.dataset.c,/luck|power/.test(b.dataset.c)?$("mult").value:/coins|persec|strength/.test(b.dataset.c)?$("amt").value:""));
 $("evs").innerHTML=[...EV,...SPC].map(e=>`<option value="${eid(e)}">${e[1]} ${e[0]}</option>`).join("");
+$("items").innerHTML=Object.values(GIVE).map(x=>`<option value="${x[1]}">${x[0]}</option>`).join("");
+$("givego").onclick=()=>send_("give",$("items").value);
 $("evgo").onclick=()=>send_("event",$("evs").value+" "+$("mins").value);
 $("evstop").onclick=()=>send_("event","stop");
 $("setlvl").onclick=()=>send_($("which").value,$("lvl").value);
