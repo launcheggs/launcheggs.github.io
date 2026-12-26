@@ -156,6 +156,10 @@ const PRE=["Wild","Freckled","Azure","Violet","Amber","Ruby","Elder","Starlit","
 const BASE=[1,3,9,25,70,200,550,1500,4000,11000,30000,80000],RARER=[1,4,15,60,250,1000,4000,15000,60000,250000,1000000,4000000];
 // [name, chance, multiplier, colour or draw scale]
 const SIZE=[["Normal",.695,1,1],["Small",.12,.6,.75],["Big",.1,1.5,1.12],["Huge",.055,2.5,1.22],["Massive",.022,4,1.3],["Giant",.008,7,1.4]];
+// name, sky top, sky bottom, ground
+const MORE="Coral Reef,0b4f8a,7fe0e0,d9a066|Candy Coast,ff8ccf,ffe3b3,ff9fbe|Frozen Tundra,3f6fa8,dff4ff,cfe6f5|Scorched Dunes,a84a1c,ffd08a,d99a4e|Mushroom Hollow,2a1248,9a62b8,5a3a78|Sakura Valley,d9739f,ffe1ea,8fb86a|Neon City,080420,5b1f8a,23243f|Sunken Ruins,032a33,2f8f7f,3f6b5a|Ember Caverns,120404,8a2a0a,4a241a|Jade Peaks,2b6f6a,cdeed0,3f7f55|Thunder Plains,1c2038,6a7391,4c5a3a|Amber Savanna,d9621c,ffd56b,b0832f|Glacier Deep,041a3a,4fb0d9,9fd8ee|Toxic Marsh,16260a,8aa83a,3f4f1f|Clockwork Land,3a2410,c99a55,7a5a30|Pearl Lagoon,5aa8d9,f4e8ff,e8d8c0|Shadow Woods,05080f,27304a,16202a|Solar Forge,3a0800,ff9a2a,8a3000|Nebula Shore,160a3a,c25aa8,4a2a7a|Ice Giant,02102a,3a8ac9,5fb8d9|Pulsar Field,000010,2a3a9a,30306a|Rainbow Ridge,5a7ae8,ffc6e8,7fd98a|Titan's Rest,2a1a10,a8825a,6a4a30|Quantum Sea,001a1a,0fd0b0,0a5a60|Angel Gardens,9ac8ff,fff4d0,f0f0d8|Demon Gate,0a0000,7a0a1a,2a0a0a|Time's Edge,101028,8a80c0,4a4868|The Infinite,000000,5a3aa0,241848".split("|");
+const dim=(c,k)=>"#"+[0,2,4].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*k).toString(16).padStart(2,"0")).join("");
+MORE.forEach((t,i)=>{const[n,a,b,l]=t.split(",");WORLDS.push({n,h:Math.round(5e6*2.5**(i+1)),kg:Math.round(17e4*1.8**(i+1)),sky:["#"+a,"#"+b],land:["#"+l,dim(l,.72),dim(l,.48)]});BASE.push(Math.round(BASE[BASE.length-1]*2.6))});
 const MUT=[["",.88,1],["Silver",.06,1.3,"#c9d3df"],["Gold",.035,1.6,"#ffd23f"],["Amber",.018,2,"#ff8c1a"],["Scarlet",.007,3,"#e3172f"],["Emerald",.022,2.2,"#19b86b"],["Frost",.018,2.5,"#9fe8ff"],["Rose",.015,2.8,"#ff7fb0"],["Toxic",.012,3.2,"#9be015"],["Sapphire",.009,3.8,"#2456e8"],["Amethyst",.007,4.5,"#8a3fe0"],["Lava",.005,5.5,"#ff4a0a"],["Shadow",.0035,7,"#3a3352"],["Electric",.0025,9,"#f5ff3d"],["Galaxy",.0015,12,"#4b2fbf"],["Diamond",.0008,16,"#d6fbff"],["Rainbow",.0003,25,"#ff5ad1"]];
 const ALL=[["Sandstorm","🏜️","Sandy",.25,3,"#e3c27a"],["Rain","🌧️","Soaked",.3,2,"#4f8fd6"],["Snowfall","❄️","Snowy",.25,3,"#e8f6ff"],["Thunderstorm","⛈️","Charged",.15,6,"#8f9bff"],["Heatwave","🔥","Scorched",.18,5,"#d9531e"],["Blizzard","🌨️","Frozen",.12,8,"#7fd8ff"],["Fog","🌫️","Misty",.3,2,"#aab4c4"],["Windstorm","🌪️","Windswept",.25,3,"#9fd9c3"],["Bloom","🌸","Blossom",.22,4,"#ffaad0"],["Autumn","🍂","Leafy",.25,3,"#c8691f"],["Candy Rain","🍬","Candy",.15,6,"#ff6fc4"],["Slime Rain","🟢","Slimy",.18,5,"#6ee23c"],["Volcano","🌋","Molten",.08,12,"#ff3b00"],["Tidal Wave","🌊","Tidal",.15,7,"#0f8fa8"],["Meteor Shower","☄️","Meteoric",.08,14,"#7a4a3a"],["Aurora","🌌","Aurora",.07,16,"#4dffc3"],["Blood Moon","🩸","Bloodmoon",.05,22,"#a30f1f"],["Solar Eclipse","🌑","Eclipsed",.05,24,"#241a3d"],["Starfall","🌠","Stardust",.06,20,"#ffe9a0"],["Haunting","👻","Haunted",.1,10,"#7d6ab8"],["Festive","🎄","Festive",.15,8,"#1f9d4d"],["Glitch","👾","Glitched",.03,35,"#00ffd0"],["Golden Hour","🌟","Gilded",.06,18,"#ffc21a"],["Void Rift","🕳️","Voidtouched",.015,60,"#1a0033"],["Bubble Storm","🫧","Bubbly",.25,3,"#a8e9ff"],["Pollen Puff","🌼","Pollinated",.28,3,"#f2d21b"],["Mudslide","🟤","Muddy",.3,2,"#7a5230"],["Cherry Shower","🍒","Cherry",.2,4,"#d6003f"],["Honey Flood","🍯","Honeyed",.18,5,"#f2a200"],["Ink Spill","🦑","Inked",.15,7,"#14143c"],["Disco Night","🪩","Disco",.12,9,"#e14bff"],["Coral Current","🪸","Coral",.14,8,"#ff6f61"],["Crystal Hail","🔮","Crystalline",.09,12,"#b9a6ff"],["Toxic Spill","☢️","Radioactive",.07,18,"#aaff00"],["Dragon Flight","🐉","Draconic",.05,25,"#0f7a3d"],["Phoenix Dawn","🐦‍🔥","Phoenix",.04,30,"#ff6a00"],["Angel Feathers","🪽","Angelic",.035,35,"#fff6d5"],["Robot Invasion","🤖","Cyber",.05,28,"#4a90a4"],["Time Warp","⏳","Timeless",.02,50,"#c9a86a"],["Supernova","💥","Supernova",.01,90,"#fff27a"]],M0=MUT.length,eid=e=>e[0].toLowerCase().replace(/ /g,"");
 for(const e of ALL){e[6]=MUT.length;MUT.push([e[2],0,e[4],e[5]])}
@@ -164,19 +168,24 @@ const EV=["Sandstorm","Rain","Snowfall","Thunderstorm","Bloom","Volcano","Meteor
 // a free event hour, lasting 3; picked from the clock so everyone sees the same one
 function active(){const t=Date.now(),L=3600000,n=Math.floor(t/L),o={};if(t%L<180000)o[Math.imul(n,2654435761)>>>8&65535]=n*L+180000;
  const a={};for(const k in o)a[k%EV.length]=o[k];EV.forEach((e,i)=>{const u=S.ev[eid(e)];if(u>t)a[i]=Math.max(u,a[i]||0)});return Object.entries(a).map(([i,u])=>({i:+i,e:EV[i],left:u-t}))}
-const evChance=e=>Math.min(.5,e[3]*Math.sqrt(S.boost.luck));
+const SPC=[["Astral Rift","🥚","Astral Egg",.06,0,"#b9a6ff"],["Fortune Comet","🍀","Lucky Launch",.08,0,"#4dff9a"],["Windfall","💰","Money and muscle",1,0,"#ffd23f"],["Overcharge","🧃","Power Juice",.08,0,"#ff6ad5"],["Growth Spurt","🍄","Giant Spore",.08,0,"#a6e84a"]];
+const specials=()=>SPC.map((e,i)=>({i:100+i,e,left:(S.ev[eid(e)]||0)-Date.now()})).filter(a=>a.left>0);
+const evChance=e=>Math.min(.5,e[3]*rolls(S.boost.luck,.3));
 function rollMut(){for(const a of active().sort(()=>Math.random()-.5))if(Math.random()<evChance(a.e))return a.e[6];return pick(mOdds())}
 const powerX=()=>1+S.up.charge*.1,power=p=>p.x||1,luckX=()=>(1+S.up.luck*.1).toFixed(1)+"x";
-function odds(w,u=S.up.luck){const e=u<=19?u:19+10*Math.log(1+(u-19)/10),L=1+w*.08+e*.03,a=R.map((r,i)=>r[1]*(i?1.3:1)*L**(i-10)),t=a.reduce((x,y)=>x+y);return a.map(x=>x/t)}
-const mutOdds=(u=S.up.luck)=>{let n=0;const a=MUT.map((x,i)=>i&&x[1]?x[1]*1.35*(1+u*.15)*Math.min(1+u*.01,1e50)**++n:0);const t=a.reduce((x,y)=>x+y),k=t>1?1/t:1;return a.map((x,i)=>i?x*k:Math.max(0,1-t))};
-const chance=p=>odds(p.w,0)[p.r]*SIZE[p.s][1]*(MUT[p.m][1]?mutOdds(0)[p.m]:ALL[p.m-M0][3]);
-const inc=p=>BASE[p.w]*R[p.r][2]*Math.sqrt(p.kg/WORLDS[p.w].kg)*MUT[p.m][2]*power(p);
+const soft=u=>u<=19?u:19+4*Math.log(1+(u-19)/10),rolls=(m,f)=>1+Math.log10(Math.max(1,m))*f;
+function odds(w,u=S.up.luck){const e=soft(u),L=1+w*.08+e*.03,a=R.map((r,i)=>r[1]*(i?1.3:1)*L**(i-10)),t=a.reduce((x,y)=>x+y);return a.map(x=>x/t)}
+const mutOdds=(u=S.up.luck)=>{u=soft(u);let n=0;const a=MUT.map((x,i)=>i&&x[1]?x[1]*1.35*(1+u*.15)*Math.min(1+u*.01,1e50)**++n:0);const t=a.reduce((x,y)=>x+y),k=t>1?1/t:1;return a.map((x,i)=>i?x*k:Math.max(0,1-t))};
+const chance=p=>p.ex!=null?AST[p.ex][1]:odds(p.w,0)[p.r]*SIZE[p.s][1]*(MUT[p.m][1]?mutOdds(0)[p.m]:ALL[p.m-M0][3]);
+const inc=p=>BASE[p.w]*R[p.r][2]*Math.sqrt(p.kg/WORLDS[p.w].kg)*MUT[p.m][2]*power(p)*(p.ex!=null?AST[p.ex][2]:1);
 const animal=p=>p.sp??(p.a??p.w)*3;
-const nameOf=p=>[MUT[p.m][0],p.s?SIZE[p.s][0]:"",PRE[p.r],PETS[animal(p)][0]].filter(Boolean).join(" ");
+const nameOf=p=>[MUT[p.m][0],p.s?SIZE[p.s][0]:"",p.ex!=null?"":PRE[p.r],PETS[animal(p)][0]].filter(Boolean).join(" ");
 const oneIn=p=>"1 in "+(1/p<10?(1/p).toFixed(1).replace(".0",""):fmt(Math.round(1/p)));
-function fmt(n){if(!isFinite(n))return"∞";if(n>=1e36)return n.toExponential(2);const u=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];let i=0;while(n>=1000&&i<11){n/=1000;i++}return (i||n<10&&n%1?+n.toFixed(1):Math.floor(n))+u[i]}
+const SUF=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No"],TENS=["","Dc","Vg","Tg","Qag","Qig","Sxg","Spg","Ocg","Nog","Ce"],UNIT=["","U","D","T","Qa","Qi","Sx","Sp","O","N"];
+function fmt(n){if(!(n<1e306))n=1e306;if(n<1000)return n<10&&n%1?n.toFixed(1):String(Math.floor(n));let i=Math.floor(Math.log10(n)/3),v=n/1000**i;if(v>=999.995){v/=1000;i++}
+ const k=i-1,x=k<11?SUF[i]:k%10?UNIT[k%10]+(k<20?"d":TENS[Math.floor(k/10)]):TENS[k/10];return+v.toFixed(2)+x}
 const $=id=>document.getElementById(id);
-const KEY="eggLaunch1",fresh=()=>({v:2,coins:0,str:0,up:{power:0,auto:0,slots:0,luck:0,coin:0,charge:0,sell:0,hatch:0,tap:0},pets:[],bonus:0,seen:Date.now()-60000,boost:{luck:1,power:1},ev:{},pending:null,best:0,throws:0,mute:false});
+const KEY="eggLaunch1",fresh=()=>({v:2,coins:0,str:0,up:{power:0,auto:0,slots:0,luck:0,coin:0,charge:0,sell:0,hatch:0,tap:0},pets:[],bonus:0,seen:Date.now()-60000,boost:{luck:1,power:1},ev:{},next:{},pending:null,best:0,throws:0,mute:false});
 function load(d){
  if(d.v!==2&&d.pets){const old=[1,1.6,3,7,18,50,150,1000];d.str=Math.round(Math.max(0,10*1.25**(d.level||0)-10)**(1/1.6));
   d.pets=d.pets.map(p=>({w:p.w,r:p.r===7?10:p.r===6?8:p.r,s:0,m:0,kg:+(p.kg/old[p.r]).toFixed(1)}));d.v=2}
@@ -193,12 +202,12 @@ const perClick=()=>1+S.up.power,slots=()=>8+S.up.slots*2;
 const petIncome=()=>S.pets.reduce((a,p)=>a+inc(p),0)*(1+S.up.coin*.2),income=()=>Math.max(0,petIncome()+S.bonus),price=p=>Math.max(5,Math.round(inc(p)*20*(1+S.up.sell*.25)));
 // key, name, effect, base cost, growth, max level
 const UPS=[["power","Upgrade strength",()=>`+${fmt(perClick())} strength per click`,100,1.6,50],["auto","Autoclicker",()=>`${S.up.auto} clicks per second`,500,1.8,20],["slots","Bigger farm",()=>`${slots()} pet spaces`,1000,3,8],["luck","Luck",()=>`${luckX()} luck for rarities and mutations`,1500,2.5,20],["charge","Power",()=>`${powerX().toFixed(1)}x earnings for new pets`,3000,2.4,20],["sell","Pet trader",()=>`+${S.up.sell*25}% sell value`,2000,2.2,20],["hatch","Quick hatch",()=>`Eggs crack ${(1+S.up.hatch*.2).toFixed(1)}x faster`,800,2.5,10],["tap","Lucky taps",()=>S.up.tap?"Training also earns coins":"Makes training earn coins",1200,2.3,20],["coin","Coin boost",()=>`+${S.up.coin*20}% pet income`,1000,2.4,20]];
-const cost=u=>Math.round(u[3]*u[4]**S.up[u[0]]);
+const cost=u=>Math.min(1e303,Math.round(u[3]*u[4]**S.up[u[0]]));
 const worldAt=h=>WORLDS.reduce((a,w,i)=>h>=w.h?i:a,0);
 function pick(a){let x=Math.random();for(let i=0;i<a.length;i++){if((x-=a[i])<0)return i}return 0}
 // "x luck" works like rolling that many times and keeping the best (order = worst to best)
-function lucky(a,m=S.boost.luck,order=a.map((x,i)=>i)){if(m<=1)return a;const o=a.slice();let t=0,prev=0;for(let k=order.length-1;k>=0;k--){const i=order[k];t+=a[i];const n=k?-Math.expm1(m*Math.log1p(-Math.min(t,1))):1;o[i]=n-prev;prev=n}return o}
-const rOdds=w=>lucky(odds(w)),mOdds=()=>lucky(mutOdds(),S.boost.luck,MUT.map((x,i)=>i).sort((a,b)=>MUT[a][2]-MUT[b][2]));
+function lucky(a,m=S.boost.luck,order=a.map((x,i)=>i)){m=rolls(m,1.5);if(m<=1)return a;const o=a.slice();let t=0,prev=0;for(let k=order.length-1;k>=0;k--){const i=order[k];t+=a[i];const n=k?-Math.expm1(m*Math.log1p(-Math.min(t,1))):1;o[i]=n-prev;prev=n}return o}
+const rOdds=w=>lucky(odds(w)),mOdds=()=>lucky(mutOdds(),10**((rolls(S.boost.luck,.5)-1)/1.5),MUT.map((x,i)=>i).sort((a,b)=>MUT[a][2]-MUT[b][2]));
 function makePet(w){const s=pick(SIZE.map(x=>x[1]));return{w,x:+(powerX()*S.boost.power).toFixed(1),sp:3*(w&&Math.random()<.2?Math.floor(Math.random()*w):w)+Math.floor(Math.random()*3),r:pick(rOdds(w)),s,m:rollMut(),kg:+(WORLDS[w].kg*SIZE[s][2]*(.75+Math.random()*.5)*Math.max(1,Math.sqrt(maxH()/WORLDS[WORLDS.length-1].h))).toFixed(1)}}
 
 // ---------- drawing helpers ----------
@@ -211,6 +220,11 @@ function star(g,x,y,s,f){poly(g,[[x,y-s],[x+s*.25,y-s*.25],[x+s,y],[x+s*.25,y+s*
 
 // ---------- creatures (drawn in a 200x200 box centred on 0,0) ----------
 const PETS=[["Mossbun","#9bdc6a","0"],["Daisycub","#f6e27a","2"],["Pebblepup","#c9a57b","6"],["Sprigfox","#ff9d52","1"],["Barkling","#a9764f","5"],["Glowmoth","#8fe3b0","42"],["Puffwing","#f7f4ff","2"],["Nimbat","#b9c4ff","13"],["Sunlamb","#ffe3a3","20"],["Skyfin","#55c8f2","3"],["Jetray","#7c8cff","34"],["Aurorabun","#7df0c8","02"],["Lunite","#c9cbf5","4"],["Craterkit","#9a9db5","14"],["Moonhop","#e8e6ff","04"],["Emberhorn","#ff6a45","5"],["Dustfox","#d98a4e","15"],["Magmapup","#b8321f","56"],["Ringling","#f0c56d","6"],["Cometail","#8fd0ff","67"],["Orbun","#e9a6c9","06"],["Voidkit","#9a6bff","7"],["Nebulark","#ff6fd0","37"],["Quasaur","#5d7bff","57"],["Gravling","#6b4a3a","75"],["Flarefin","#ff9a1f","35"],["Eclipsa","#453a63","46"],["Shardling","#6fe0e8","54"],["Prismew","#c7a2ff","16"],["Geodon","#4aa39a","53"],["Dozebun","#ffb8dc","024"],["Wispurr","#b8fff0","72"],["Lullowl","#d4b3ff","31"],["Endwyrm","#a3123f","573"],["Nullpaw","#3b3346","147"],["Omegon","#e8d9c0","5467"]];
+const HEAD="Zip,Mallow,Cinder,Frost,Pip,Gloom,Sunny,Rune,Fizz,Thorn,Misty,Volt,Honey,Onyx".split(","),TAIL="paw,wing,tail,fang,puff,drake".split(",");
+for(let i=0;i<84;i++){const hue=i*47%360,c=[0,8,4].map(n=>{const k=(n+hue/30)%12;return Math.round(255*(.66-.27*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,"0")}).join("");PETS.push([HEAD[i%14]+TAIL[(i+Math.floor(i/14))%6],"#"+c,String(i%8)+(i%3?String((i*5+3)%8):"")])}
+// Astral Egg exclusives: name, chance, earnings x, rarity tier
+const AST=[["Cosmo Cub",.5,15,4],["Nova Lynx",.3,30,5],["Quasar Stag",.13,80,6],["Seraph Whale",.05,200,7],["Chrono Dragon",.018,700,8],["The First Star",.002,6000,10]],A0=PETS.length;
+AST.forEach((a,i)=>PETS.push([a[0],["#9fb4ff","#7de0ff","#c9a2ff","#f0f4ff","#ffd36b","#fffbe0"][i],["42","14","37","23","67","046"][i]]));
 function drawPet(g,w,rr,t=0,m=0){
  let base=PETS[w][1];const F=PETS[w][2],has=n=>F.includes(n);const tier=R[rr][3],r=ART[rr];
  if(rr===10)base="#1c1830";if(m)base=MUT[m][3];
@@ -264,12 +278,13 @@ function drawEgg(g,x,y,s,rot,cracks=0,col="#ffcc4d"){
 
 // ---------- worlds ----------
 const rnd=(i,k=1)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
-function hills(g,W,y,amp,col,seed){g.beginPath();g.moveTo(0,9999);for(let x=0;x<=W+20;x+=20)g.lineTo(x,y+Math.sin(x/90+seed)*amp+Math.sin(x/37+seed*3)*amp*.35);g.lineTo(W+20,9999);g.fillStyle=col;g.fill()}
-function cloud(g,x,y,s,f){[[0,0,22],[26,-12,28],[55,0,20],[27,6,26]].forEach(c=>ell(g,x+c[0]*s,y+c[1]*s,c[2]*s,c[2]*s*.8,f))}
+function hills(g,W,y,amp,col,seed){g.beginPath();g.moveTo(0,9999);for(let x=0;x<=W+6;x+=6)g.lineTo(x,y+Math.sin(x/90+seed)*amp+Math.sin(x/37+seed*3)*amp*.35+Math.sin(x/13+seed*7)*amp*.1+rnd(x,seed)*1.6);g.lineTo(W+6,9999);
+ const q=g.createLinearGradient(0,y-amp,0,y+90);q.addColorStop(0,col);q.addColorStop(1,"#0b1018");g.fillStyle=col;g.fill();g.globalAlpha=.35;g.fillStyle=q;g.fill();g.globalAlpha=1}
+function cloud(g,x,y,s,f){const c=f.slice(0,7);g.drawImage(puff(c),x-60*s,y-42*s,175*s,80*s);g.drawImage(puff(c),x-25*s,y-26*s,110*s,52*s)}
 function world(g,W,H,w,t,off){
- const d=WORLDS[w],sky=g.createLinearGradient(0,0,0,H);if(w>7)w=[7,4,2,7][w-8];sky.addColorStop(0,d.sky[0]);sky.addColorStop(1,d.sky[1]);g.fillStyle=sky;g.fillRect(0,0,W,H);
+ const d=WORLDS[w],sky=g.createLinearGradient(0,0,0,H);if(w>7)w=w<12?[7,4,2,7][w-8]:[0,1,4,5,2,6,7][w%7];sky.addColorStop(0,d.sky[0]);sky.addColorStop(1,d.sky[1]);g.fillStyle=sky;g.fillRect(0,0,W,H);
  if(w>=3)for(let i=0;i<90;i++){g.globalAlpha=.35+.65*Math.abs(Math.sin(t/700+i));ell(g,rnd(i)*W,rnd(i,2)*H*.8,rnd(i,3)*1.6+.3,rnd(i,3)*1.6+.3,"#fff")}g.globalAlpha=1;
- if(w===0){glow(g,W*.78,H*.2,90,"#fff3b0");ell(g,W*.78,H*.2,30,30,"#fff6c2")}
+ if(w===0){glow(g,W*.78,H*.2,90,"#fff3b0");glow(g,W*.78,H*.2,42,"#ffffff",.95)}
  if(w<3)for(let i=0;i<5;i++)cloud(g,(rnd(i,4)*W+t*.008*(1+i%3))%(W+160)-80,H*(.1+rnd(i,5)*.45),.6+rnd(i,6),"#ffffffb0");
  if(w===4){glow(g,W*.75,H*.24,90,"#4d8fe0",.6);ell(g,W*.75,H*.24,38,38,"#3678d6");ell(g,W*.72,H*.22,17,11,"#5cc47a");ell(g,W*.78,H*.27,12,8,"#5cc47a")}
  if(w===5){ell(g,W*.2,H*.2,13,11,"#e9c2a8");ell(g,W*.8,H*.3,7,6,"#c9a08a")}
@@ -280,10 +295,14 @@ function world(g,W,H,w,t,off){
  const gy=H*.76+off;if(gy>H+60)return;
  if(w===2){for(let k=0;k<3;k++)for(let i=-1;i<6;i++)cloud(g,i*W/4.5+k*37,gy+k*34,1.5,d.land[k]);g.fillStyle="#fff";g.fillRect(0,gy+90,W,H);return}
  if(w===3){g.beginPath();g.arc(W/2,gy+W*1.3,W*1.33,0,TAU);g.fillStyle="#2f7bd8";g.shadowColor="#9fd4ff";g.shadowBlur=40;g.fill();g.shadowBlur=0;for(let i=0;i<9;i++)cloud(g,rnd(i,8)*W-30,gy+20+rnd(i,9)*90,.6,"#ffffff88");return}
+ // distant ridges fading into haze
+ for(const[dy,amp,a]of[[-74,26,.28],[-46,20,.45]]){g.globalAlpha=a;hills(g,W,gy+dy,amp,d.sky[0],w+dy);g.globalAlpha=1}
+ const hz=g.createLinearGradient(0,gy-90,0,gy);hz.addColorStop(0,"#ffffff00");hz.addColorStop(1,"#ffffff38");g.fillStyle=hz;g.fillRect(0,gy-90,W,90);
  hills(g,W,gy-22,16,d.land[0],w+1);
  if(w===0||w===1){const n=w?11:6;for(let i=0;i<n;i++){const x=(i+.5)*W/n+rnd(i)*20-10,s=(w?1.7:.8)+rnd(i,3)*.6;if(x>W*.35&&x<W*.65)continue;g.fillStyle="#5a3b28";g.fillRect(x-3*s,gy-30*s,6*s,34*s);
-   if(w){poly(g,[[x-22*s,gy-16*s],[x,gy-58*s],[x+22*s,gy-16*s]],"#175240");poly(g,[[x-17*s,gy-36*s],[x,gy-72*s],[x+17*s,gy-36*s]],"#20694d")}else{ell(g,x,gy-40*s,18*s,18*s,"#3f9a45");ell(g,x-7*s,gy-46*s,9*s,9*s,"#58b657")}}}
+   if(w){poly(g,[[x-22*s,gy-16*s],[x,gy-58*s],[x+22*s,gy-16*s]],"#175240");poly(g,[[x-17*s,gy-36*s],[x,gy-72*s],[x+17*s,gy-36*s]],"#20694d")}else{for(let j=0;j<60;j++){const a=rnd(j,i+50)*TAU,q=Math.sqrt(rnd(j,i+51)),dx=Math.cos(a)*q*19*s,dy=Math.sin(a)*q*22*s;ell(g,x+dx,gy-42*s+dy,4.5*s,3.5*s,dy-dx*.5<-6?"#5f9a4c":dy>7?"#27522f":"#3f7a3c",a)}}}}
  hills(g,W,gy+8,10,d.land[1],w+4);hills(g,W,gy+52,8,d.land[2],w+9);
+ g.strokeStyle="#00000030";g.lineWidth=1;g.beginPath();for(let i=0;i<260;i++){const x=rnd(i,61)*W,y=gy+12+rnd(i,62)**.8*110;g.moveTo(x,y);g.lineTo(x+rnd(i,63)*4-2,y-3-(y-gy)*.05)}g.stroke();
  if(w===0)for(let i=0;i<28;i++)ell(g,rnd(i,11)*W,gy+28+rnd(i,12)*70,2.5,2.5,["#fff","#ffd84d","#ff8fb0"][i%3]);
  if(w===1)for(let i=0;i<14;i++)glow(g,rnd(i,13)*W+Math.sin(t/900+i)*12,gy-80+rnd(i,14)*90,7,"#e9ff8a",.9);
  if(w===4||w===6)for(let i=0;i<9;i++){const x=rnd(i,15)*W,y=gy+25+rnd(i,16)*80,s=6+rnd(i,17)*16;ell(g,x,y,s,s*.35,"#0003");ell(g,x,y+2,s*.75,s*.22,"#0002")}
@@ -301,6 +320,16 @@ function launcher(g,x,y,squash){
 let ac;
 function tone(f,dur=.12,type="sine",vol=.12,to=f,delay=0){if(S.mute)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+dur);a.gain.setValueAtTime(vol,n);a.gain.exponentialRampToValueAtTime(.001,n+dur);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+dur)}catch(e){}}
 
+// every button gets a sound, each kind its own
+document.addEventListener("click",e=>{const b=e.target.closest("button,.slot");if(!b||b.disabled||b.id==="throw")return;
+ const n=(a,type="sine",v=.09)=>a.forEach((f,i)=>tone(f,.09,type,v,f,i*.06));
+ if(b.classList.contains("buy"))n([523,659,784,1047],"square",.05);else if(b.dataset.tab)n([440,660],"triangle");else if(b.id==="ok")n([784,1175]);else if(b.id==="swap")n([988,740,988],"square",.05);else if(b.classList.contains("slot"))n([620],"triangle");else n([360],"triangle")},true);
+const tip=document.body.appendChild(document.createElement("div"));tip.id="tip";tip.hidden=true;
+function showTip(e){const el=e.target.closest&&e.target.closest(".slot[data-i]"),p=el&&S.pets[el.dataset.i];tip.hidden=!p;if(!p)return;
+ tip.innerHTML=`<b style="color:${R[p.r][3]}">${nameOf(p)}</b>`+[["Rarity",p.ex!=null?R[p.r][0]+" (Astral exclusive)":R[p.r][0]],["Chance",oneIn(chance(p))],["World",WORLDS[p.w].n],["Size",SIZE[p.s][0]],["Mutation",MUT[p.m][0]||"None"],["Weight",fmt(p.kg)+" kg"],["Power",fmt(power(p))+"x"],["Earns",fmt(inc(p))+"/s"],["Sells for",fmt(price(p))]].map(x=>`<div><span>${x[0]}</span>${x[1]}</div>`).join("");
+ const r=el.getBoundingClientRect();tip.style.left=Math.max(6,Math.min(innerWidth-216,r.left+r.width/2-105))+"px";tip.style.top=(r.top>250?r.top-tip.offsetHeight-6:r.bottom+6)+"px"}
+for(const ev of["pointerover","click"])document.addEventListener(ev,showTip);addEventListener("scroll",()=>tip.hidden=true,true);
+
 // ---------- game ----------
 const cv=$("c"),g=cv.getContext("2d"),hc=$("hc"),h=hc.getContext("2d");
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -309,15 +338,16 @@ function fit(c,x){const d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;i
 
 function scene(now){
  const [W,H]=fit(cv,g),base=H*.76+22;
- if(!flight){world(g,W,H,0,now,0);const top=launcher(g,W/2,base,0);drawEgg(g,W/2,top-30,.5,Math.sin(now/600)*.04);$("alt").innerHTML="";return}
+ if(!flight){world(g,W,H,0,now,0);weather(now);glow(g,W/2,base-30,70,"#ffffff",.35);const top=launcher(g,W/2,base,0);drawEgg(g,W/2,top-30,.5,Math.sin(now/600)*.04);$("alt").innerHTML="";return}
  const e=(now-flight.t)/1000,wind=.35;
- if(e<wind){world(g,W,H,0,now,0);const q=e/wind,top=launcher(g,W/2,base,q);drawEgg(g,W/2,top-30,.5,0);return}
+ if(e<wind){world(g,W,H,0,now,0);weather(now);const q=e/wind,top=launcher(g,W/2,base,q);drawEgg(g,W/2,top-30,.5,0);return}
  const p=Math.min((e-wind)/flight.dur,1),alt=flight.target*Math.pow(p,2.4),w=worldAt(alt);
  if(w!==flight.w){flight.w=w;flight.flash=now;tone(300+w*90,.25,"triangle",.1,600+w*120)}
  // start world scrolls away; destination ground rises in at the end
  const arrive=Math.max(0,(p-.82)/.18),off=w===0?p*flight.dur*H*.9:(1-arrive)*H*.5;
- world(g,W,H,w,now,off);
+ world(g,W,H,w,now,off);weather(now);
  if(w===0&&off<H*.4)launcher(g,W/2,base+off,0);
+ if(p>.3&&p<.75)flight.got.forEach((e,i)=>{g.font="34px serif";g.textAlign="center";const q=(p-.3)/.45;g.fillText(e[1],W*(.3+i*.2),q*H*.8)});
  const speed=Math.sin(Math.PI*p);
  g.strokeStyle="#fff";g.lineWidth=2;for(let i=0;i<22;i++){const x=rnd(i,21)*W,y=(rnd(i,22)*H+e*900*(.6+rnd(i,23)))%(H+80)-40;g.globalAlpha=speed*.5;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+60*speed);g.stroke()}g.globalAlpha=1;
  const y=base-44-(base-44-H*.45)*Math.min(p*4,1),x=W/2+Math.sin(e*5)*10;
@@ -328,13 +358,21 @@ function scene(now){
  if(p>=1&&e>wind+flight.dur+.25)land();
 }
 
+function pickups(){return specials().filter(a=>Math.random()<a.e[3]).map(a=>a.e)}
 function throwEgg(){
  if(flight||hatch)return;const target=maxH();
  flight={t:performance.now(),target,w:0,flash:0,dur:Math.min(1.8+worldAt(target)*.45,4.8)};
+ flight.use=S.next||{};S.next={};flight.got=pickups();
  tone(160,.35,"sawtooth",.1,900,.3);ui();
 }
 function land(){
- const w=worldAt(flight.target),pet=makePet(w);S.throws++;S.best=Math.max(S.best,flight.target);flight=null;
+ const w=worldAt(flight.target),use=flight.use,got=flight.got,was=S.boost.luck;if(use.luck)S.boost.luck=was*100;const pet=makePet(w);S.boost.luck=was;
+ if(use.power)pet.x=Math.min(1e12,pet.x*100);if(use.giant){pet.kg=+(pet.kg/SIZE[pet.s][2]*SIZE[5][2]).toFixed(1);pet.s=5}
+ const say=[];for(const e of got){const n=e[2];if(n==="Astral Egg"){const k=pick(AST.map(a=>a[1]));Object.assign(pet,{ex:k,sp:A0+k,r:AST[k][3]})}
+  else if(n==="Money and muscle"){const c=Math.max(10,Math.round(S.coins*.05)),m=Math.max(1,Math.round(S.str*.03));S.coins+=c;S.str+=m;say.push(`+${fmt(c)} coins, +${fmt(m)} strength`)}
+  else{S.next[n==="Lucky Launch"?"luck":n==="Power Juice"?"power":"giant"]=1}
+  if(n!=="Money and muscle")say.push(`${e[1]} You found ${n}!`)}
+ if(say.length){banner(say.join(" · "));[660,880,1320].forEach((f,i)=>tone(f,.2,"triangle",.1,f,i*.1))}S.throws++;S.best=Math.max(S.best,flight.target);flight=null;
  if(S.pets.length<slots()){S.pets.push(pet);S.pets.sort((a,b)=>inc(b)-inc(a))}else S.pending=pet;
  save();openHatch(pet);
 }
@@ -398,15 +436,16 @@ function ui(){
  for(const u of UPS){const k=u[0],b=$("u_"+k),c=cost(u),now=u[2]();S.up[k]++;const next=u[2]();S.up[k]--;
   b.disabled=busy||S.coins<c;b.querySelector("b").textContent=u[1];b.querySelector("em").textContent="Lv "+(S.up[k]+1);b.querySelector("span").textContent=now;
   b.querySelector("small").textContent=next===now?"":"Next: "+next;b.querySelector("strong").textContent=fmt(c);b.querySelector("u").style.width=Math.min(100,S.coins/c*100)+"%"}
- const live=active(),mmss=ms=>Math.floor(ms/60000)+":"+String(Math.floor(ms/1000)%60).padStart(2,"0"),tag=(c,t)=>`<span style="--c:${c}">${t}</span>`;
- const tags=[S.boost.luck>1?tag("#3ee680","🍀 x"+fmt(S.boost.luck)):"",S.boost.power>1?tag("#ffe14d","⚡ x"+fmt(S.boost.power)):"",...live.map(a=>tag(a.e[5],`${a.e[1]} ${a.e[0]} ${mmss(a.left)}`))].join("");
+ S.coins=Math.min(S.coins,1e303);S.str=Math.min(S.str,1e303);
+ const live=[...active(),...specials()],mmss=ms=>Math.floor(ms/60000)+":"+String(Math.floor(ms/1000)%60).padStart(2,"0"),tag=(c,t)=>`<span style="--c:${c}">${t}</span>`;
+ const tags=[S.boost.luck>1?tag("#3ee680","🍀 x"+fmt(S.boost.luck)):"",S.boost.power>1?tag("#ffe14d","⚡ x"+fmt(S.boost.power)):"",...Object.keys(S.next||{}).map(k=>tag("#fff",{luck:"🍀 Next x100 luck",power:"🧃 Next x100 power",giant:"🍄 Next is Giant"}[k])),...live.map(a=>tag(a.e[5],`${a.e[1]} ${a.e[0]} ${mmss(a.left)}`))].join("");
  if($("boosts").innerHTML!==tags)$("boosts").innerHTML=tags;
  const k=JSON.stringify([S.pets,wi,S.up.slots,S.up.luck,S.boost,live.map(a=>a.i)]);if(k===key)return;key=k;
- $("farm").innerHTML=Array.from({length:Math.max(S.pets.length,Math.min(slots(),S.pets.length+100))},(_,i)=>{const p=S.pets[i];return p?`<div class="slot" style="--c:${R[p.r][3]}"><img alt="${nameOf(p)}" src="${thumb(p)}"><b>${R[p.r][0]}</b><span>${[MUT[p.m][0],SIZE[p.s][0],power(p)>1?power(p)+"x":""].filter(Boolean).join(" ")}</span><span>${fmt(p.kg)} kg, ${fmt(inc(p))}/s</span></div>`:`<div class="slot" style="color:var(--mute)">Empty</div>`}).join("");
+ $("farm").innerHTML=Array.from({length:Math.max(S.pets.length,Math.min(slots(),S.pets.length+100))},(_,i)=>{const p=S.pets[i];return p?`<div class="slot" data-i="${i}" style="--c:${R[p.r][3]}"><img alt="${nameOf(p)}" src="${thumb(p)}"><b>${R[p.r][0]}</b><span>${[MUT[p.m][0],SIZE[p.s][0],power(p)>1?power(p)+"x":""].filter(Boolean).join(" ")}</span><span>${fmt(p.kg)} kg, ${fmt(inc(p))}/s</span></div>`:`<div class="slot" style="color:var(--mute)">Empty</div>`}).join("");
  $("worlds").innerHTML=WORLDS.map((w,i)=>i>wi?`<div class="row locked"><div class="swatch" style="background:var(--line)"></div><div style="flex:1"><b>???</b>${fmt(w.h)} m needed</div></div>`:`<div class="row"><div class="swatch" style="background:linear-gradient(${w.sky[0]},${w.sky[1]} 60%,${w.land[1]} 61%)"></div><div style="flex:1"><b>${w.n}</b>${PETS.slice(i*3,i*3+3).map(x=>x[0]).join(", ")}</div><span>${fmt(BASE[i])}/s base</span></div>`).join("");
  const o=rOdds(wi),mu=mOdds(),pc=p=>p>=.01?+(p*100).toFixed(1)+"%":p>0?oneIn(p):"0%",sum=i=>Math.min(1,o.slice(i).reduce((x,y)=>x+y,0));
  $("luckbox").innerHTML=`<div>🍀 Your luck</div><b>x${fmt((1+S.up.luck*.1)*S.boost.luck)}</b><ul><li><strong>${pc(sum(2))}</strong>Rare or better</li><li><strong>${pc(sum(4))}</strong>Legendary or better</li><li><strong>${pc(1-mu[0])}</strong>Mutation</li></ul>`;
- $("odds").innerHTML=`<div class="row">Your chances in ${WORLDS[wi].n} right now</div>`+R.map((r,i)=>`<div class="row rar" style="--c:${r[3]}"><div style="flex:1"><b>${r[0]}</b>${fmt(r[2])}× income</div><b>${o[i]>0?oneIn(o[i]):"none"}</b></div>`).join("")+`<div class="row">Event mutations (only while the event is on)</div>`+EV.map((e,i)=>{const on=live.some(a=>a.i===i);return`<div class="row rar" style="--c:${e[5]};opacity:${on?1:.6}"><div style="flex:1"><b>${e[1]} ${e[2]}</b>${e[0]}, ${e[4]}× income${on?" · ON NOW":""}</div><b>${+(evChance(e)*100).toFixed(1)}%</b></div>`}).join("");
+ $("odds").innerHTML=`<div class="row">Your chances in ${WORLDS[wi].n} right now</div>`+R.map((r,i)=>`<div class="row rar" style="--c:${r[3]}"><div style="flex:1"><b>${r[0]}</b>${fmt(r[2])}× income</div><b>${o[i]>0?oneIn(o[i]):"none"}</b></div>`).join("");
 }
 const ICON={power:["💪","#ff7a45"],auto:["🤖","#55c8f2"],slots:["🏡","#8fd66b"],luck:["🍀","#3ee680"],charge:["⚡","#ffe14d"],sell:["🤝","#ff7fb0"],hatch:["🐣","#ffab2e"],tap:["👆","#b46bff"],coin:["🪙","#ffcc4d"]};
 $("ups").innerHTML=`<div id="luckbox"></div>`+UPS.map(u=>`<button class="row buy" id="u_${u[0]}" style="--c:${ICON[u[0]][1]}"><i>${ICON[u[0]][0]}</i><div><b></b> <em></em><span></span><small></small></div><strong></strong><u></u></button>`).join("");
@@ -428,10 +467,10 @@ const rgba=(c,a)=>{const n=parseInt(c.slice(1),16);return`rgba(${n>>16},${n>>8&2
 // soft, lumpy cloud sprite, drawn once per colour
 function puff(c){if(puffs[c])return puffs[c];const s=document.createElement("canvas");s.width=256;s.height=128;const x=s.getContext("2d");
  for(let i=0;i<46;i++){const r=16+rnd(i,41)*30,px=128+(rnd(i,42)-.5)*(236-2*r),py=64+(rnd(i,43)-.5)*(124-2*r),q=x.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,rgba(c,.34));q.addColorStop(1,rgba(c,0));x.fillStyle=q;x.fillRect(px-r,py-r,r*2,r*2)}return puffs[c]=s}
-function weather(now){const live=active();if(!live.length)return;const[W,H]=fit(cv,g),t=calmSky?3:now/1000,f=(a,b)=>((a%b)+b)%b,R1=(i,k)=>rnd(i,k+40);
+function weather(now){const live=[...active(),...specials()];if(!live.length)return;const[W,H]=fit(cv,g),t=calmSky?3:now/1000,f=(a,b)=>((a%b)+b)%b,R1=(i,k)=>rnd(i,k+40);
  const mode=m=>g.globalCompositeOperation=m,alpha=a=>g.globalAlpha=a;
  // colour grade: a top-to-bottom gradient blended into the scene, so it relights instead of covering
- const grade=(m,stops,a=1)=>{const q=g.createLinearGradient(0,0,0,H);stops.forEach((c,i)=>q.addColorStop(i/(stops.length-1),c));mode(m);alpha(a);g.fillStyle=q;g.fillRect(0,0,W,H);mode("source-over");alpha(1)};
+ const grade=(m,stops,a=1)=>{const q=g.createLinearGradient(0,0,0,H);stops.forEach((c,i)=>q.addColorStop(i/(stops.length-1),c));mode(m);alpha(a*.65);g.fillStyle=q;g.fillRect(0,0,W,H);mode("source-over");alpha(1)};
  const clouds=(c,y,n,speed,w,a)=>{for(let i=0;i<n;i++){const s=w*(.7+R1(i,1)*.7),x=f(i*(W+s)/n+t*speed*(.7+R1(i,2)*.6),W+s)-s;alpha(a);g.drawImage(puff(c),x,y+(R1(i,3)-.5)*30-s/4,s,s/2)}alpha(1)};
  // three depth layers: far particles are small, slow and faint; near ones big and fast
  const layers=(n,vx,vy,draw)=>{for(let d=0;d<3;d++){const z=[.45,.72,1.15][d];for(let i=0;i<n/(d+1);i++){const j=i+d*500;draw(f(R1(j,4)*W+t*vx*z,W+120)-60,f(R1(j,5)*H+t*vy*z*(.8+R1(j,6)*.4),H+120)-60,z,j)}}};
@@ -477,8 +516,13 @@ function weather(now){const live=active();if(!live.length)return;const[W,H]=fit(
    const disk=(from,to)=>{mode("lighter");for(let i=0;i<190;i++){const d=1.25+R1(i,26)**1.6*3,a=R1(i,27)*TAU+t*2.2/d,m=f(a,TAU);if(m<from||m>to)continue;g.strokeStyle=rgba(d<1.8?"#ffe6ff":d<2.8?"#d069ff":"#5b6bff",.8-d*.13);g.lineWidth=2.6-d*.4;g.beginPath();g.ellipse(x,y,r*d,r*d*.3,-.18,a,a+.6);g.stroke()}mode("source-over")};
    disk(Math.PI,TAU);light(x,y,r*2.2,"#e7a0ff",.9);ell(g,x,y,r,r,"#000");g.strokeStyle="#f2ccff";g.lineWidth=2;g.beginPath();g.arc(x,y,r+1,0,TAU);g.stroke();disk(0,Math.PI);
    mode("lighter");for(let i=0;i<55;i++){const q=1-f(t*.22+R1(i,28),1),a=R1(i,29)*TAU+(1-q)*3,d=r+q*W*.65,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*.8;streak(px+Math.cos(a)*14*q,py+Math.sin(a)*11*q,-Math.cos(a)*14*q,-Math.sin(a)*11*q,"#d9a8ff",1.8,1-q*.6)}mode("source-over");vignette("#05000f",.7)}
+  else if(SPC.includes(e)){const c=e[5],i0=SPC.indexOf(e);grade("multiply",["#1a1440","#4a4070","#8a80a0"],i0===2||i0===4?.35:.8);light(W/2,0,W*.9,c,.45);
+   layers(70,i0===0?-90:15,[260,-50,170,-220,-35][i0],(x,y,z,i)=>{if(i0===0){streak(x+18*z,y-52*z,-18*z,52*z,c,3*z,.9);light(x,y,9*z,"#ffffff",.9)}
+    else if(i0===2){light(x,y,11*z,c,.35);ell(g,x,y,5*z*Math.abs(Math.cos(t*4+i))+.6,5*z,"#ffcf3a")}
+    else if(i0===3){streak(x,y+30*z,0,-30*z,c,2.5*z,.9);light(x,y,7*z,c,.7)}
+    else{x+=Math.sin(t+i)*16;light(x,y,12*z,c,.6);ell(g,x,y,1.8*z,1.8*z,"#fff")}});vignette("#080414",.35)}
   g.restore()}}
-function frame(now){scene(now);weather(now);if(hatch)hatchScene(now);requestAnimationFrame(frame)}
+function frame(now){scene(now);if(hatch)hatchScene(now);requestAnimationFrame(frame)}
 function start(d){if(d&&d.S)S=load(d.S);ui();if(S.pending)openHatch(S.pending);requestAnimationFrame(frame)}
 ui();if(S.pending)openHatch(S.pending);requestAnimationFrame(frame);
 
@@ -505,7 +549,7 @@ function apply({cmd,n,text,author}){
  else if(cmd==="strength")S.str=n;
  else if(cmd==="luck"||cmd==="power"){S.boost={...S.boost,[cmd]:n};banner(n>1?`${cmd==="luck"?"🍀":"⚡"} x${fmt(n)} ${cmd} is on!`:`The ${cmd} boost has ended.`)}
  else if(cmd==="unlockall"){S.str=Math.max(S.str,1.25e6);for(const u of UPS)S.up[u[0]]=Math.max(S.up[u[0]],u[5])}
- else if(cmd==="event"){if(!text){S.ev={};banner("Admin events stopped.")}else if(n>Date.now()){const e=EV.find(e=>eid(e)===text);if(e){S.ev={...S.ev,[text]:n};banner(`${e[1]} ${e[0]} has started!`)}}}
+ else if(cmd==="event"){if(!text){S.ev={};banner("Admin events stopped.")}else if(n>Date.now()){const e=[...EV,...SPC].find(e=>eid(e)===text);if(e){S.ev={...S.ev,[text]:n};banner(`${e[1]} ${e[0]} has started!`)}}}
  else if(cmd==="announcement")banner("📢 "+text+(author?" — "+author:""));
  else if(cmd==="updateannouncement")banner("A new update is out. Please refresh the page to get it.",true);
  else if(LEVELS[cmd]){const u=UPS.find(u=>u[0]===LEVELS[cmd]);S.up[u[0]]=Math.max(0,Math.floor(n)-1)}
@@ -522,7 +566,7 @@ async function run(line){
  if(NUMERIC.includes(cmd)){ev.n=Number(rest[0]);if(!rest.length||!Number.isFinite(ev.n)||ev.n<0)return say("Give a number, e.g. /"+cmd+" 100")}
  else if(cmd==="luck"||cmd==="power"){ev.n=Number((rest[0]||"").replace(/^x|x$/gi,""));if(!(ev.n>=1&&ev.n<=1e9))return say("Give a multiplier from 1 to 1000000000, e.g. /"+cmd+" x2 (x1 turns it off)")}
  else if(cmd==="event"){const a=rest.join("").toLowerCase(),mins=+(a.match(/[0-9.]+$/)?.[0]||5),name=a.replace(/[0-9.]+$/,"");
-  if(name!=="stop"){const e=name==="random"?EV[Math.floor(Math.random()*EV.length)]:EV.find(e=>eid(e)===name||e[2].toLowerCase()===name);if(!e)return say("Events: "+EV.map(eid).join(", ")+", random, stop");ev.text=eid(e);ev.n=Date.now()+Math.min(mins,1440)*60000}}
+  if(name!=="stop"){const e=name==="random"?[...EV,...SPC][Math.floor(Math.random()*15)]:[...EV,...SPC].find(e=>eid(e)===name||e[2].toLowerCase().replace(/ /g,"")===name);if(!e)return say("Events: "+[...EV,...SPC].map(eid).join(", ")+", random, stop");ev.text=eid(e);ev.n=Date.now()+Math.min(mins,1440)*60000}}
  else if(cmd==="announcement"){const [t,by=""]=rest.join(" ").split("|");if(!t.trim())return say("Write some text");ev.text=t.trim();ev.author=by.trim()}
  else if(cmd==="updateannouncement")all=true;
  else if(cmd!=="unlockall")return say("Unknown command");
@@ -533,7 +577,7 @@ let everyone=false;
 const send_=(c,arg="")=>run((everyone?"global ":"")+c+" "+arg);
 document.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{everyone=!!b.dataset.all;document.querySelectorAll("[data-all]").forEach(o=>o.classList.toggle("on",o===b))});
 document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>send_(b.dataset.c,/luck|power/.test(b.dataset.c)?$("mult").value:/coins|persec|strength/.test(b.dataset.c)?$("amt").value:""));
-$("evs").innerHTML=EV.map(e=>`<option value="${eid(e)}">${e[1]} ${e[0]}</option>`).join("");
+$("evs").innerHTML=[...EV,...SPC].map(e=>`<option value="${eid(e)}">${e[1]} ${e[0]}</option>`).join("");
 $("evgo").onclick=()=>send_("event",$("evs").value+" "+$("mins").value);
 $("evstop").onclick=()=>send_("event","stop");
 $("setlvl").onclick=()=>send_($("which").value,$("lvl").value);
@@ -628,6 +672,8 @@ nav button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 28%,va
 .rar{border:1px solid var(--c);border-left-width:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 25%,var(--panel)),var(--panel))}.rar div b{color:var(--c)}
 #worlds .row{display:block;padding:0;overflow:hidden}#worlds .swatch{width:100%;height:56px;border-radius:0}
 #worlds .row>div+div,#worlds .row>span{display:block;padding:6px 12px}
+#tip{position:fixed;z-index:50;width:210px;padding:10px 12px;border-radius:12px;background:#0b0d17f2;border:1px solid #ffffff30;color:#fff;font-size:12px;pointer-events:none}
+#tip div{display:flex;justify-content:space-between;gap:8px;margin-top:3px}#tip span{color:#9aa3c0}
 </style>
 </body>
 </html>
