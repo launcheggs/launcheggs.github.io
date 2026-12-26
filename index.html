@@ -157,17 +157,19 @@ const BASE=[1,3,9,25,70,200,550,1500,4000,11000,30000,80000],RARER=[1,4,15,60,25
 // [name, chance, multiplier, colour or draw scale]
 const SIZE=[["Normal",.695,1,1],["Small",.12,.6,.75],["Big",.1,1.5,1.12],["Huge",.055,2.5,1.22],["Massive",.022,4,1.3],["Giant",.008,7,1.4]];
 const MUT=[["",.88,1],["Silver",.06,1.3,"#c9d3df"],["Gold",.035,1.6,"#ffd23f"],["Amber",.018,2,"#ff8c1a"],["Scarlet",.007,3,"#e3172f"],["Emerald",.022,2.2,"#19b86b"],["Frost",.018,2.5,"#9fe8ff"],["Rose",.015,2.8,"#ff7fb0"],["Toxic",.012,3.2,"#9be015"],["Sapphire",.009,3.8,"#2456e8"],["Amethyst",.007,4.5,"#8a3fe0"],["Lava",.005,5.5,"#ff4a0a"],["Shadow",.0035,7,"#3a3352"],["Electric",.0025,9,"#f5ff3d"],["Galaxy",.0015,12,"#4b2fbf"],["Diamond",.0008,16,"#d6fbff"],["Rainbow",.0003,25,"#ff5ad1"]];
-const EV=[["Sandstorm","🏜️","Sandy",.25,3,"#e3c27a"],["Rain","🌧️","Soaked",.3,2,"#4f8fd6"],["Snowfall","❄️","Snowy",.25,3,"#e8f6ff"],["Thunderstorm","⛈️","Charged",.15,6,"#8f9bff"],["Heatwave","🔥","Scorched",.18,5,"#d9531e"],["Blizzard","🌨️","Frozen",.12,8,"#7fd8ff"],["Fog","🌫️","Misty",.3,2,"#aab4c4"],["Windstorm","🌪️","Windswept",.25,3,"#9fd9c3"],["Bloom","🌸","Blossom",.22,4,"#ffaad0"],["Autumn","🍂","Leafy",.25,3,"#c8691f"],["Candy Rain","🍬","Candy",.15,6,"#ff6fc4"],["Slime Rain","🟢","Slimy",.18,5,"#6ee23c"],["Volcano","🌋","Molten",.08,12,"#ff3b00"],["Tidal Wave","🌊","Tidal",.15,7,"#0f8fa8"],["Meteor Shower","☄️","Meteoric",.08,14,"#7a4a3a"],["Aurora","🌌","Aurora",.07,16,"#4dffc3"],["Blood Moon","🩸","Bloodmoon",.05,22,"#a30f1f"],["Solar Eclipse","🌑","Eclipsed",.05,24,"#241a3d"],["Starfall","🌠","Stardust",.06,20,"#ffe9a0"],["Haunting","👻","Haunted",.1,10,"#7d6ab8"],["Festive","🎄","Festive",.15,8,"#1f9d4d"],["Glitch","👾","Glitched",.03,35,"#00ffd0"],["Golden Hour","🌟","Gilded",.06,18,"#ffc21a"],["Void Rift","🕳️","Voidtouched",.015,60,"#1a0033"],["Bubble Storm","🫧","Bubbly",.25,3,"#a8e9ff"],["Pollen Puff","🌼","Pollinated",.28,3,"#f2d21b"],["Mudslide","🟤","Muddy",.3,2,"#7a5230"],["Cherry Shower","🍒","Cherry",.2,4,"#d6003f"],["Honey Flood","🍯","Honeyed",.18,5,"#f2a200"],["Ink Spill","🦑","Inked",.15,7,"#14143c"],["Disco Night","🪩","Disco",.12,9,"#e14bff"],["Coral Current","🪸","Coral",.14,8,"#ff6f61"],["Crystal Hail","🔮","Crystalline",.09,12,"#b9a6ff"],["Toxic Spill","☢️","Radioactive",.07,18,"#aaff00"],["Dragon Flight","🐉","Draconic",.05,25,"#0f7a3d"],["Phoenix Dawn","🐦‍🔥","Phoenix",.04,30,"#ff6a00"],["Angel Feathers","🪽","Angelic",.035,35,"#fff6d5"],["Robot Invasion","🤖","Cyber",.05,28,"#4a90a4"],["Time Warp","⏳","Timeless",.02,50,"#c9a86a"],["Supernova","💥","Supernova",.01,90,"#fff27a"]],M0=MUT.length,eid=e=>e[0].toLowerCase().replace(/ /g,"");
-for(const e of EV)MUT.push([e[2],0,e[4],e[5]]);
+const ALL=[["Sandstorm","🏜️","Sandy",.25,3,"#e3c27a"],["Rain","🌧️","Soaked",.3,2,"#4f8fd6"],["Snowfall","❄️","Snowy",.25,3,"#e8f6ff"],["Thunderstorm","⛈️","Charged",.15,6,"#8f9bff"],["Heatwave","🔥","Scorched",.18,5,"#d9531e"],["Blizzard","🌨️","Frozen",.12,8,"#7fd8ff"],["Fog","🌫️","Misty",.3,2,"#aab4c4"],["Windstorm","🌪️","Windswept",.25,3,"#9fd9c3"],["Bloom","🌸","Blossom",.22,4,"#ffaad0"],["Autumn","🍂","Leafy",.25,3,"#c8691f"],["Candy Rain","🍬","Candy",.15,6,"#ff6fc4"],["Slime Rain","🟢","Slimy",.18,5,"#6ee23c"],["Volcano","🌋","Molten",.08,12,"#ff3b00"],["Tidal Wave","🌊","Tidal",.15,7,"#0f8fa8"],["Meteor Shower","☄️","Meteoric",.08,14,"#7a4a3a"],["Aurora","🌌","Aurora",.07,16,"#4dffc3"],["Blood Moon","🩸","Bloodmoon",.05,22,"#a30f1f"],["Solar Eclipse","🌑","Eclipsed",.05,24,"#241a3d"],["Starfall","🌠","Stardust",.06,20,"#ffe9a0"],["Haunting","👻","Haunted",.1,10,"#7d6ab8"],["Festive","🎄","Festive",.15,8,"#1f9d4d"],["Glitch","👾","Glitched",.03,35,"#00ffd0"],["Golden Hour","🌟","Gilded",.06,18,"#ffc21a"],["Void Rift","🕳️","Voidtouched",.015,60,"#1a0033"],["Bubble Storm","🫧","Bubbly",.25,3,"#a8e9ff"],["Pollen Puff","🌼","Pollinated",.28,3,"#f2d21b"],["Mudslide","🟤","Muddy",.3,2,"#7a5230"],["Cherry Shower","🍒","Cherry",.2,4,"#d6003f"],["Honey Flood","🍯","Honeyed",.18,5,"#f2a200"],["Ink Spill","🦑","Inked",.15,7,"#14143c"],["Disco Night","🪩","Disco",.12,9,"#e14bff"],["Coral Current","🪸","Coral",.14,8,"#ff6f61"],["Crystal Hail","🔮","Crystalline",.09,12,"#b9a6ff"],["Toxic Spill","☢️","Radioactive",.07,18,"#aaff00"],["Dragon Flight","🐉","Draconic",.05,25,"#0f7a3d"],["Phoenix Dawn","🐦‍🔥","Phoenix",.04,30,"#ff6a00"],["Angel Feathers","🪽","Angelic",.035,35,"#fff6d5"],["Robot Invasion","🤖","Cyber",.05,28,"#4a90a4"],["Time Warp","⏳","Timeless",.02,50,"#c9a86a"],["Supernova","💥","Supernova",.01,90,"#fff27a"]],M0=MUT.length,eid=e=>e[0].toLowerCase().replace(/ /g,"");
+for(const e of ALL){e[6]=MUT.length;MUT.push([e[2],0,e[4],e[5]])}
+// only these events happen now; the others stay in ALL so pets that already have their mutation keep it
+const EV=["Sandstorm","Rain","Snowfall","Thunderstorm","Bloom","Volcano","Meteor Shower","Aurora","Blood Moon","Void Rift"].map(n=>ALL.find(e=>e[0]===n));
 // a free event hour, lasting 3; picked from the clock so everyone sees the same one
 function active(){const t=Date.now(),L=3600000,n=Math.floor(t/L),o={};if(t%L<180000)o[Math.imul(n,2654435761)>>>8&65535]=n*L+180000;
  const a={};for(const k in o)a[k%EV.length]=o[k];EV.forEach((e,i)=>{const u=S.ev[eid(e)];if(u>t)a[i]=Math.max(u,a[i]||0)});return Object.entries(a).map(([i,u])=>({i:+i,e:EV[i],left:u-t}))}
 const evChance=e=>Math.min(.5,e[3]*Math.sqrt(S.boost.luck));
-function rollMut(){for(const a of active().sort(()=>Math.random()-.5))if(Math.random()<evChance(a.e))return M0+a.i;return pick(mOdds())}
+function rollMut(){for(const a of active().sort(()=>Math.random()-.5))if(Math.random()<evChance(a.e))return a.e[6];return pick(mOdds())}
 const powerX=()=>1+S.up.charge*.1,power=p=>p.x||1,luckX=()=>(1+S.up.luck*.1).toFixed(1)+"x";
 function odds(w,u=S.up.luck){const e=u<=19?u:19+10*Math.log(1+(u-19)/10),L=1+w*.08+e*.03,a=R.map((r,i)=>r[1]*(i?1.3:1)*L**(i-10)),t=a.reduce((x,y)=>x+y);return a.map(x=>x/t)}
 const mutOdds=(u=S.up.luck)=>{let n=0;const a=MUT.map((x,i)=>i&&x[1]?x[1]*1.35*(1+u*.15)*Math.min(1+u*.01,1e50)**++n:0);const t=a.reduce((x,y)=>x+y),k=t>1?1/t:1;return a.map((x,i)=>i?x*k:Math.max(0,1-t))};
-const chance=p=>odds(p.w,0)[p.r]*SIZE[p.s][1]*(MUT[p.m][1]?mutOdds(0)[p.m]:EV[p.m-M0][3]);
+const chance=p=>odds(p.w,0)[p.r]*SIZE[p.s][1]*(MUT[p.m][1]?mutOdds(0)[p.m]:ALL[p.m-M0][3]);
 const inc=p=>BASE[p.w]*R[p.r][2]*Math.sqrt(p.kg/WORLDS[p.w].kg)*MUT[p.m][2]*power(p);
 const animal=p=>p.sp??(p.a??p.w)*3;
 const nameOf=p=>[MUT[p.m][0],p.s?SIZE[p.s][0]:"",PRE[p.r],PETS[animal(p)][0]].filter(Boolean).join(" ");
@@ -420,7 +422,27 @@ $("reset").onclick=()=>{if(Date.now()-armed<3000){S=fresh();flight=null;close();
 let last=Date.now(),saved=last;
 setInterval(()=>{const n=Date.now();const dt=Math.min((n-last)/1000,60);S.coins+=income()*dt;S.str+=S.up.auto*perClick()*dt;last=n;if(n-saved>3000){save();saved=n}ui()},200);
 addEventListener("pagehide",save);
-function frame(now){scene(now);if(hatch)hatchScene(now);requestAnimationFrame(frame)}
+// ---------- event weather ----------
+const calmSky=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function weather(now){const live=active();if(!live.length)return;const[W,H]=fit(cv,g),t=calmSky?0:now/1000,f=(a,b)=>((a%b)+b)%b;
+ const tint=(c,a)=>{g.globalAlpha=a;g.fillStyle=c;g.fillRect(0,0,W,H);g.globalAlpha=1};
+ // n particles moving (vx,vy) pixels a second, wrapping round the screen
+ const fall=(n,vx,vy,draw)=>{for(let i=0;i<n;i++){const k=.6+rnd(i,33)*.8;draw(f(rnd(i,31)*W+t*vx*k,W+80)-40,f(rnd(i,32)*H+t*vy*k,H+80)-40,i)}};
+ const line=(x,y,dx,dy,c,w,a=.8)=>{g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(x+dx,y+dy);g.stroke();g.globalAlpha=1};
+ const rain=n=>fall(n,-120,620,(x,y)=>line(x,y,-4,18,"#bfe0ff",1.5,.7));
+ for(const{e}of live){const n=e[0];g.save();
+  if(n==="Sandstorm"){tint("#d9a857",.3);fall(130,520,30,(x,y,i)=>line(x,y,10+rnd(i,34)*26,1,"#f6dca0",2))}
+  else if(n==="Rain"){tint("#1d3557",.25);rain(110)}
+  else if(n==="Snowfall"){tint("#dcefff",.15);fall(110,18,60,(x,y,i)=>ell(g,x+Math.sin(t*2+i)*8,y,1.5+rnd(i,34)*2.5,1.5+rnd(i,34)*2.5,"#fff"))}
+  else if(n==="Thunderstorm"){tint("#0a0d24",.5);rain(160);const q=t%4;if(!calmSky&&q<.25){tint("#dfe4ff",.35*(1-q*4));let x=W*(.15+.7*rnd(Math.floor(t/4),35)),y=0;for(let i=0;i<7;i++){const dx=(rnd(i,36+Math.floor(t/4))-.5)*50;line(x,y,dx,H/11,"#fff",3,1);x+=dx;y+=H/11}}}
+  else if(n==="Bloom"){tint("#ff9ec4",.12);fall(55,45,55,(x,y,i)=>ell(g,x+Math.sin(t+i)*14,y,6,3.5,i%3?"#ffb3d1":"#fff0f6",t*2+i))}
+  else if(n==="Volcano"){tint("#7a1500",.35);fall(80,25,-110,(x,y,i)=>ell(g,x,y,2+rnd(i,34)*3,2+rnd(i,34)*3,i%2?"#ff5a00":"#ffc233"));fall(40,-15,45,(x,y)=>ell(g,x,y,2,2,"#555"))}
+  else if(n==="Meteor Shower"){tint("#10061f",.4);fall(12,-330,330,(x,y)=>{line(x,y,45,-45,"#ff9a3d",4,.7);line(x,y,85,-85,"#ffd27a",1.5,.4);ell(g,x,y,4,4,"#fff3d0")})}
+  else if(n==="Aurora"){tint("#02101f",.4);["#3dffb0","#4dc8ff","#b77bff"].forEach((c,i)=>{g.globalAlpha=.25;g.strokeStyle=c;g.lineWidth=28;g.beginPath();for(let x=-20;x<=W+20;x+=20)g.lineTo(x,H*(.14+i*.09)+Math.sin(x/70+t+i*2)*22);g.stroke()})}
+  else if(n==="Blood Moon"){tint("#6b0010",.4);glow(g,W*.8,H*.2,90,"#ff2a3c",.7);ell(g,W*.8,H*.2,30,30,"#d91e32");ell(g,W*.8-9,H*.2-6,7,7,"#a50f22")}
+  else if(n==="Void Rift"){tint("#0b0018",.55);const x=W/2,y=H*.3;glow(g,x,y,110,"#8a2bff",.8);for(let i=0;i<60;i++){const q=f(rnd(i,37)-t*.2,1),a=i*2.4+t*1.5+(1-q)*4;ell(g,x+Math.cos(a)*q*W*.6,y+Math.sin(a)*q*H*.35,2,2,"#d6a8ff")}ell(g,x,y,30,14,"#000")}
+  g.restore()}}
+function frame(now){scene(now);weather(now);if(hatch)hatchScene(now);requestAnimationFrame(frame)}
 function start(d){if(d&&d.S)S=load(d.S);ui();if(S.pending)openHatch(S.pending);requestAnimationFrame(frame)}
 ui();if(S.pending)openHatch(S.pending);requestAnimationFrame(frame);
 
