@@ -85,7 +85,8 @@ nav button.on{background:var(--line);color:var(--text)}
 #train{font:800 18px Unbounded,system-ui,sans-serif;padding:16px;border-radius:16px;background:var(--panel);border:2px solid var(--gold)}#train:active{transform:scale(.97)}#train small{display:block;font:400 12px Sora,sans-serif;color:var(--mute);margin-top:4px}
 #card button+button{margin-top:8px}#swap{width:100%;background:var(--gold);color:#241800;font-weight:700;border-radius:12px;padding:13px}#card{max-height:70%;overflow:auto}
 </style>
-<nav><button data-tab="farm" class="on">Farm</button><button data-tab="ups">Upgrades</button><button data-tab="worlds">Worlds</button><button data-tab="odds">Rarities</button></nav>
+<div id="boosts" hidden></div>
+<nav><button data-tab="farm" style="--c:#ff9d52" class="on"><i>🐾</i>Pets</button><button data-tab="ups" style="--c:#3ee680"><i>⬆️</i>Upgrades</button><button data-tab="worlds" style="--c:#55c8f2"><i>🌍</i>Worlds</button><button data-tab="odds" style="--c:#c98bff"><i>💎</i>Rarities</button></nav>
 <section id="farm"></section>
 <section id="ups" hidden></section>
 <section id="worlds" hidden></section>
@@ -131,6 +132,7 @@ nav button.on{background:var(--line);color:var(--text)}
 <div class="g"><button data-all="" class="on">Just me</button><button data-all="1">Everyone</button></div>
 <span class="label">Coins and strength</span><div class="g"><input id="amt" class="wide" type="number" min="0" placeholder="Amount"><button data-c="addcoins">+ Coins</button><button data-c="removecoins">− Coins</button><button data-c="addpersec">+ Per second</button><button data-c="removepersec">− Per second</button><button data-c="strength" class="wide">Set strength</button></div>
 <span class="label">Upgrade level</span><div class="g"><select id="which"><option value="strengthlevel">Strength</option><option value="autoclicklevel">Autoclicker</option><option value="biggerfarmlevel">Bigger farm</option><option value="lucklevel">Luck</option><option value="powerlevel">Power</option><option value="pettraderlevel">Pet trader</option><option value="quickhatchlevel">Quick hatch</option><option value="luckytapslevel">Lucky taps</option><option value="coinboostlevel">Coin boost</option></select><input id="lvl" type="number" min="1" placeholder="Level"><button id="setlvl" class="wide">Set level</button></div>
+<span class="label">Boost multiplier (1 = off)</span><div class="g"><input id="mult" class="wide" type="number" min="1" placeholder="e.g. 2 or 100"><button data-c="luck">Set luck</button><button data-c="power">Set power</button></div>
 <span class="label">Announcement</span><div class="g"><input id="msg" class="wide" placeholder="Message"><input id="by" placeholder="Author (optional)"><button id="ann">Announce</button></div>
 <div class="g"><button data-c="unlockall">Unlock all</button><button data-c="updateannouncement">Ask all to refresh</button></div>
 <span class="label">Or type a command</span><div class="g"><input id="cmd" placeholder="/addcoins 1000" autocomplete="off"><button id="run">Run</button></div><div id="log"></div></div>
@@ -165,7 +167,7 @@ const nameOf=p=>[MUT[p.m][0],p.s?SIZE[p.s][0]:"",PRE[p.r],PETS[animal(p)][0]].fi
 const oneIn=p=>"1 in "+(1/p<10?(1/p).toFixed(1).replace(".0",""):fmt(Math.round(1/p)));
 function fmt(n){if(!isFinite(n))return"∞";if(n>=1e36)return n.toExponential(2);const u=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];let i=0;while(n>=1000&&i<11){n/=1000;i++}return (i||n<10&&n%1?+n.toFixed(1):Math.floor(n))+u[i]}
 const $=id=>document.getElementById(id);
-const KEY="eggLaunch1",fresh=()=>({v:2,coins:0,str:0,up:{power:0,auto:0,slots:0,luck:0,coin:0,charge:0,sell:0,hatch:0,tap:0},pets:[],bonus:0,seen:Date.now()-60000,pending:null,best:0,throws:0,mute:false});
+const KEY="eggLaunch1",fresh=()=>({v:2,coins:0,str:0,up:{power:0,auto:0,slots:0,luck:0,coin:0,charge:0,sell:0,hatch:0,tap:0},pets:[],bonus:0,seen:Date.now()-60000,boost:{luck:1,power:1},pending:null,best:0,throws:0,mute:false});
 function load(d){
  if(d.v!==2&&d.pets){const old=[1,1.6,3,7,18,50,150,1000];d.str=Math.round(Math.max(0,10*1.25**(d.level||0)-10)**(1/1.6));
   d.pets=d.pets.map(p=>({w:p.w,r:p.r===7?10:p.r===6?8:p.r,s:0,m:0,kg:+(p.kg/old[p.r]).toFixed(1)}));d.v=2}
@@ -185,7 +187,10 @@ const UPS=[["power","Upgrade strength",()=>`+${fmt(perClick())} strength per cli
 const cost=u=>Math.round(u[3]*u[4]**S.up[u[0]]);
 const worldAt=h=>WORLDS.reduce((a,w,i)=>h>=w.h?i:a,0);
 function pick(a){let x=Math.random();for(let i=0;i<a.length;i++){if((x-=a[i])<0)return i}return 0}
-function makePet(w){const s=pick(SIZE.map(x=>x[1]));return{w,x:+powerX().toFixed(1),sp:3*(w&&Math.random()<.2?Math.floor(Math.random()*w):w)+Math.floor(Math.random()*3),r:pick(odds(w)),s,m:pick(mutOdds()),kg:+(WORLDS[w].kg*SIZE[s][2]*(.75+Math.random()*.5)*Math.max(1,Math.sqrt(maxH()/WORLDS[WORLDS.length-1].h))).toFixed(1)}}
+// "x luck" works like rolling that many times and keeping the best (order = worst to best)
+function lucky(a,m=S.boost.luck,order=a.map((x,i)=>i)){if(m<=1)return a;const o=a.slice();let t=0,prev=0;for(let k=order.length-1;k>=0;k--){const i=order[k];t+=a[i];const n=k?-Math.expm1(m*Math.log1p(-Math.min(t,1))):1;o[i]=n-prev;prev=n}return o}
+const rOdds=w=>lucky(odds(w)),mOdds=()=>lucky(mutOdds(),S.boost.luck,MUT.map((x,i)=>i).sort((a,b)=>MUT[a][2]-MUT[b][2]));
+function makePet(w){const s=pick(SIZE.map(x=>x[1]));return{w,x:+(powerX()*S.boost.power).toFixed(1),sp:3*(w&&Math.random()<.2?Math.floor(Math.random()*w):w)+Math.floor(Math.random()*3),r:pick(rOdds(w)),s,m:pick(mOdds()),kg:+(WORLDS[w].kg*SIZE[s][2]*(.75+Math.random()*.5)*Math.max(1,Math.sqrt(maxH()/WORLDS[WORLDS.length-1].h))).toFixed(1)}}
 
 // ---------- drawing helpers ----------
 const TAU=Math.PI*2;
@@ -381,13 +386,19 @@ function ui(){
  $("throw").disabled=busy;$("mute").textContent=S.mute?"Sound off":"Sound on";
  $("from").textContent=`${WORLDS[wi].n}, ${fmt(Math.round(mh))} m`;$("to").textContent=nx?`Next: ??? at ${fmt(nx.h)} m`:"Final world: extra strength hatches heavier pets";
  $("prog").style.width=(nx?Math.max(3,Math.min(100,(mh-WORLDS[wi].h)/(nx.h-WORLDS[wi].h)*100)):100)+"%";
- for(const u of UPS){const b=$("u_"+u[0]);b.disabled=busy||S.coins<cost(u);b.querySelector("span").textContent=u[2]();b.querySelector("b").textContent=`${u[1]} · Level ${S.up[u[0]]+1}`;b.querySelector("strong").textContent=fmt(cost(u))}
- const k=JSON.stringify([S.pets,wi,S.up.slots,S.up.luck]);if(k===key)return;key=k;
+ for(const u of UPS){const k=u[0],b=$("u_"+k),c=cost(u),now=u[2]();S.up[k]++;const next=u[2]();S.up[k]--;
+  b.disabled=busy||S.coins<c;b.querySelector("b").textContent=u[1];b.querySelector("em").textContent="Lv "+(S.up[k]+1);b.querySelector("span").textContent=now;
+  b.querySelector("small").textContent=next===now?"":"Next: "+next;b.querySelector("strong").textContent=fmt(c);b.querySelector("u").style.width=Math.min(100,S.coins/c*100)+"%"}
+ const bl=S.boost.luck,bp=S.boost.power;$("boosts").hidden=bl<=1&&bp<=1;$("boosts").textContent=[bl>1?"🍀 x"+fmt(bl)+" LUCK EVENT":"",bp>1?"⚡ x"+fmt(bp)+" POWER EVENT":""].filter(Boolean).join("   ");
+ const k=JSON.stringify([S.pets,wi,S.up.slots,S.up.luck,S.boost]);if(k===key)return;key=k;
  $("farm").innerHTML=Array.from({length:Math.max(S.pets.length,Math.min(slots(),S.pets.length+100))},(_,i)=>{const p=S.pets[i];return p?`<div class="slot" style="--c:${R[p.r][3]}"><img alt="${nameOf(p)}" src="${thumb(p)}"><b>${R[p.r][0]}</b><span>${[MUT[p.m][0],SIZE[p.s][0],power(p)>1?power(p)+"x":""].filter(Boolean).join(" ")}</span><span>${fmt(p.kg)} kg, ${fmt(inc(p))}/s</span></div>`:`<div class="slot" style="color:var(--mute)">Empty</div>`}).join("");
  $("worlds").innerHTML=WORLDS.map((w,i)=>i>wi?`<div class="row locked"><div class="swatch" style="background:var(--line)"></div><div style="flex:1"><b>???</b>${fmt(w.h)} m needed</div></div>`:`<div class="row"><div class="swatch" style="background:linear-gradient(${w.sky[0]},${w.sky[1]} 60%,${w.land[1]} 61%)"></div><div style="flex:1"><b>${w.n}</b>${PETS.slice(i*3,i*3+3).map(x=>x[0]).join(", ")}</div><span>${fmt(BASE[i])}/s base</span></div>`).join("");
- const o=odds(wi,0);$("odds").innerHTML=`<div class="row">Base chances, before upgrades</div>`+R.map((r,i)=>`<div class="row" style="border-left:4px solid ${r[3]}"><div style="flex:1"><b style="color:${r[3]}">${r[0]}</b>${fmt(r[2])}× income</div><b>${oneIn(o[i])}</b></div>`).join("");
+ const o=rOdds(wi),mu=mOdds(),pc=p=>p>=.01?+(p*100).toFixed(1)+"%":p>0?oneIn(p):"0%",sum=i=>Math.min(1,o.slice(i).reduce((x,y)=>x+y,0));
+ $("luckbox").innerHTML=`<div>🍀 Your luck</div><b>x${fmt((1+S.up.luck*.1)*S.boost.luck)}</b><ul><li><strong>${pc(sum(2))}</strong>Rare or better</li><li><strong>${pc(sum(4))}</strong>Legendary or better</li><li><strong>${pc(1-mu[0])}</strong>Mutation</li></ul>`;
+ $("odds").innerHTML=`<div class="row">Your chances in ${WORLDS[wi].n} right now</div>`+R.map((r,i)=>`<div class="row rar" style="--c:${r[3]}"><div style="flex:1"><b>${r[0]}</b>${fmt(r[2])}× income</div><b>${o[i]>0?oneIn(o[i]):"none"}</b></div>`).join("");
 }
-$("ups").innerHTML=UPS.map(u=>`<button class="row buy" id="u_${u[0]}"><div><b>${u[1]}</b><span></span></div><strong></strong></button>`).join("");
+const ICON={power:["💪","#ff7a45"],auto:["🤖","#55c8f2"],slots:["🏡","#8fd66b"],luck:["🍀","#3ee680"],charge:["⚡","#ffe14d"],sell:["🤝","#ff7fb0"],hatch:["🐣","#ffab2e"],tap:["👆","#b46bff"],coin:["🪙","#ffcc4d"]};
+$("ups").innerHTML=`<div id="luckbox"></div>`+UPS.map(u=>`<button class="row buy" id="u_${u[0]}" style="--c:${ICON[u[0]][1]}"><i>${ICON[u[0]][0]}</i><div><b></b> <em></em><span></span><small></small></div><strong></strong><u></u></button>`).join("");
 for(const u of UPS)$("u_"+u[0]).onclick=()=>{if(flight||hatch||S.coins<cost(u))return;S.coins-=cost(u);S.up[u[0]]++;tone(440,.1,"triangle",.12,880);save();ui()};
 $("train").onclick=e=>{if(!e.isTrusted)return;S.str+=perClick();if(S.up.tap)S.coins+=S.up.tap*(1+income()*.02);tone(300,.05,"triangle",.08,500);ui()};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>document.querySelectorAll("nav button").forEach(o=>{o.classList.toggle("on",o===b);$(o.dataset.tab).hidden=o!==b}));
@@ -425,6 +436,7 @@ function apply({cmd,n,text,author}){
  else if(cmd==="addpersec")S.bonus+=n;
  else if(cmd==="removepersec")S.bonus=Math.max(-petIncome(),S.bonus-n);
  else if(cmd==="strength")S.str=n;
+ else if(cmd==="luck"||cmd==="power"){S.boost={...S.boost,[cmd]:n};banner(n>1?`${cmd==="luck"?"🍀":"⚡"} x${fmt(n)} ${cmd} is on!`:`The ${cmd} boost has ended.`)}
  else if(cmd==="unlockall"){S.str=Math.max(S.str,1.25e6);for(const u of UPS)S.up[u[0]]=Math.max(S.up[u[0]],u[5])}
  else if(cmd==="announcement")banner("📢 "+text+(author?" — "+author:""));
  else if(cmd==="updateannouncement")banner("A new update is out. Please refresh the page to get it.",true);
@@ -440,6 +452,7 @@ async function run(line){
  else if(cmd.includes("global")){all=true;cmd=cmd.replace(/\/?global\/?/,"")}
  const ev={cmd};
  if(NUMERIC.includes(cmd)){ev.n=Number(rest[0]);if(!rest.length||!Number.isFinite(ev.n)||ev.n<0)return say("Give a number, e.g. /"+cmd+" 100")}
+ else if(cmd==="luck"||cmd==="power"){ev.n=Number((rest[0]||"").replace(/^x|x$/gi,""));if(!(ev.n>=1&&ev.n<=1e9))return say("Give a multiplier from 1 to 1000000000, e.g. /"+cmd+" x2 (x1 turns it off)")}
  else if(cmd==="announcement"){const [t,by=""]=rest.join(" ").split("|");if(!t.trim())return say("Write some text");ev.text=t.trim();ev.author=by.trim()}
  else if(cmd==="updateannouncement")all=true;
  else if(cmd!=="unlockall")return say("Unknown command");
@@ -449,7 +462,7 @@ $("run").onclick=()=>{run($("cmd").value);$("cmd").value=""};
 let everyone=false;
 const send_=(c,arg="")=>run((everyone?"global ":"")+c+" "+arg);
 document.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{everyone=!!b.dataset.all;document.querySelectorAll("[data-all]").forEach(o=>o.classList.toggle("on",o===b))});
-document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>send_(b.dataset.c,/coins|persec|strength/.test(b.dataset.c)?$("amt").value:""));
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>send_(b.dataset.c,/luck|power/.test(b.dataset.c)?$("mult").value:/coins|persec|strength/.test(b.dataset.c)?$("amt").value:""));
 $("setlvl").onclick=()=>send_($("which").value,$("lvl").value);
 $("ann").onclick=()=>send_("announcement",$("msg").value+" | "+$("by").value);
 const SETUP="Online features aren't set up yet: paste your Firebase config into index.html.";
@@ -521,5 +534,26 @@ if(firebaseConfig.apiKey!=="PASTE_HERE")try{
  });
 }catch(e){offline="Couldn't connect to Firebase. Check your config and connection.";console.warn(e)}
 </script>
+<style>
+nav{gap:8px;background:none;padding:0;position:sticky;top:0;z-index:2}
+nav button{background:var(--panel);border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:8px 2px;font-size:12px}
+nav button i{display:block;font-style:normal;font-size:22px}
+nav button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 28%,var(--panel));color:#fff;box-shadow:0 0 18px -4px var(--c)}
+#boosts{padding:10px;border-radius:14px;text-align:center;font:800 13px Unbounded,system-ui,sans-serif;color:#10240f;background:linear-gradient(90deg,#3ee680,#ffe14d);white-space:pre-wrap}
+.slot:has(img){border:2px solid var(--c);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 40%,transparent),var(--panel) 72%)}
+#luckbox{background:linear-gradient(135deg,#0f5c36,#12382c);border:2px solid #3ee680;box-shadow:0 0 24px -6px #3ee680;border-radius:18px;padding:14px;margin-bottom:12px;text-align:center}
+#luckbox>b{display:block;font:800 40px Unbounded,system-ui,sans-serif;color:#8dffb8}
+#luckbox ul{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;font-size:11px;margin-top:8px}
+#luckbox li{background:#0006;border-radius:10px;padding:8px 2px}#luckbox li strong{display:block;font-size:14px}
+.buy{position:relative;overflow:hidden;border:2px solid var(--line);padding-bottom:14px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 22%,var(--panel)),var(--panel) 65%)}
+.buy:not(:disabled){border-color:var(--c);box-shadow:0 0 14px -5px var(--c)}.buy:disabled{opacity:.75}
+.buy i{font-style:normal;font-size:28px}.buy div b{display:inline}.buy em{font-style:normal;font-weight:700;color:var(--c)}
+.buy span{display:block;color:var(--text);font-size:13px;margin-top:2px}.buy small{display:block}
+.buy strong{background:var(--line);border-radius:9px;padding:7px 10px;color:var(--mute)}.buy:not(:disabled) strong{background:var(--gold);color:#241800}
+.buy u{position:absolute;left:0;bottom:0;height:5px;background:var(--c)}
+.rar{border:1px solid var(--c);border-left-width:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 25%,var(--panel)),var(--panel))}.rar div b{color:var(--c)}
+#worlds .row{display:block;padding:0;overflow:hidden}#worlds .swatch{width:100%;height:56px;border-radius:0}
+#worlds .row>div+div,#worlds .row>span{display:block;padding:6px 12px}
+</style>
 </body>
 </html>
