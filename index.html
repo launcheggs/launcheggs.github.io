@@ -47,7 +47,7 @@ h1{font:800 17px Unbounded,system-ui,sans-serif;letter-spacing:.04em}h1 span{col
 .bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden}
 #prog{height:100%;background:linear-gradient(90deg,var(--hot),var(--gold));transition:width .4s}
 </style>
-<div class="stage"><canvas id="c"></canvas><div id="alt"></div><div id="boosts"></div></div>
+<div class="stage"><canvas id="c"></canvas><div id="alt"></div><div id="boosts"></div><div id="side"><button data-open="index"><i>📖</i>Index</button><button data-open="goals" id="goalside"><i>🎯</i>Goals</button><button data-open="giftbox" id="giftside"><i>🎁</i>Gift</button></div></div>
 <div class="next"><div><span id="from"></span><span id="to"></span></div><div class="bar"><div id="prog"></div></div></div>
 
 <style>
@@ -72,6 +72,7 @@ h1{font:800 17px Unbounded,system-ui,sans-serif;letter-spacing:.04em}h1 span{col
 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--panel);border-radius:12px;padding:4px;margin-top:4px}
 nav button{background:none;padding:9px;border-radius:9px;font-size:13px;font-weight:600;color:var(--mute)}
 nav button.on{background:var(--line);color:var(--text)}
+.set{grid-column:1/-1;margin-top:6px}#index:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#index>.row{grid-column:1/-1;margin:0}#goals .bar{margin-top:6px}
 #farm{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .slot{background:var(--panel);border:1px solid var(--line);border-bottom:3px solid var(--c,var(--line));border-radius:14px;text-align:center;padding:6px 3px 8px;min-height:112px;font-size:11px;display:grid;align-content:center}
 .slot img{width:100%;max-width:74px;margin:0 auto}.slot b{color:var(--c)}
@@ -126,6 +127,42 @@ nav button.on{background:var(--line);color:var(--text)}
 #admin p{color:var(--mute);font-size:11px;margin-top:8px}
 </style>
 <div id="banner"></div>
+<div id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="top"><b id="mtitle"></b><button id="mclose" aria-label="Close">✕</button></div><section id="index" hidden></section><section id="goals" hidden></section><section id="giftbox" hidden></section></div></div>
+<style>
+#side{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:grid;gap:8px}
+#side button{position:relative;width:54px;padding:6px 0;border-radius:14px;background:#0b0d17cc;border:2px solid var(--line);font-size:10px;font-weight:700}
+#side i{display:block;font-style:normal;font-size:22px}
+#side .ready{border-color:var(--gold)}#side .ready::after{content:"";position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--hot)}
+#modal{position:fixed;inset:0;z-index:4;background:#05060ccc;display:grid;place-items:center;padding:12px}
+#modal .box{width:min(440px,100%);max-height:85vh;overflow:auto;background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:0 14px 14px}
+#modal .top{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:12px 0}
+#mtitle{font:800 16px Unbounded,system-ui,sans-serif}
+.claim{background:var(--gold);color:#241800;font-weight:700;border-radius:10px;padding:9px 12px;flex:none}.claim:disabled{background:var(--line);color:var(--mute)}
+.ghead{font-size:12px;color:var(--mute);text-align:center;margin-bottom:10px}.ghead b{display:block;font:800 18px Unbounded,system-ui,sans-serif;color:var(--gold);margin-bottom:4px}
+.gifts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gc{position:relative;text-align:center;border:2px solid #7c5cff;border-radius:16px;padding:8px 4px;background:radial-gradient(circle at 50% 35%,#5a3fc0,#1b1740 75%);display:grid;align-content:start;gap:2px}
+.gc small{font-weight:700;font-size:10px;letter-spacing:.12em}.gc .art{display:flex;justify-content:center;align-items:center;height:62px}.gc .art img{width:62px;min-width:0;flex:0 1 auto}.gc .art img+img{margin-left:-18px}
+.gc b{color:var(--gold);font:800 14px Unbounded,system-ui,sans-serif}.gc span{font-size:10px;color:#d8d4ff}
+.gc.big{grid-column:1/-1;border-color:var(--gold);background:radial-gradient(circle at 50% 40%,#d9871f,#4a1f6a 70%,#1b1740);box-shadow:0 0 24px -6px var(--gold)}.big .art{height:96px}.big .art img{width:96px}
+.gc.now{border-color:var(--gold);box-shadow:0 0 20px var(--gold);animation:beat 1.4s ease-in-out infinite}
+.gc.done>:not(em){opacity:.25}.gc em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:700;color:#5ee6a8}
+#claim{width:100%;margin-top:12px;padding:15px;border-radius:14px;font:800 16px Unbounded,system-ui,sans-serif;color:#241800;background:linear-gradient(180deg,#ffe27a,#ffab2e);box-shadow:0 5px 0 #a86400}#claim:disabled{background:var(--line);color:var(--mute);box-shadow:none}
+.won{text-align:center;border:2px solid var(--gold);border-radius:16px;padding:10px;margin-bottom:10px;background:#2a2050}.won div{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}.won figure{animation:drop .5s cubic-bezier(.2,1.6,.4,1) backwards;font-size:11px;font-weight:700}.won img{width:72px}
+@keyframes beat{50%{transform:scale(1.04)}}@keyframes drop{from{opacity:0;transform:scale(0) rotate(-30deg)}}
+.board{--g:#3ee6a0;background:linear-gradient(180deg,#0d3b34,#0a1c24);border:2px solid #1f7a63;border-radius:18px;padding:12px}
+.mtop{display:flex;justify-content:space-between;font:800 14px Unbounded,system-ui,sans-serif;color:var(--g)}
+.track{display:flex;align-items:center;gap:3px;margin:10px 0}.track i{flex:1;height:10px;border-radius:3px;background:#ffffff1c}.track i:nth-child(3n){margin-right:5px}.track i.on{background:var(--g);box-shadow:0 0 8px var(--g)}
+.track u{text-decoration:none;font-size:22px;filter:grayscale(1);opacity:.6}.track u.on{filter:none;opacity:1}
+.tier{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#a9e8d3;margin-bottom:8px}
+.mission{display:flex;align-items:center;gap:10px;background:#06131acc;border-left:5px solid #2c5f55;border-radius:4px 14px 14px 4px;padding:10px;margin-bottom:8px}
+.mission>i{font-style:normal;font-size:28px;width:36px;text-align:center}.mission>div{flex:1;min-width:0;font-size:13px}
+.meter{position:relative;height:16px;background:#ffffff18;border-radius:99px;overflow:hidden;margin:6px 0 4px}.meter s{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(45deg,#22b97e 0 8px,#3ee6a0 8px 16px)}.meter span{position:relative;display:block;text-align:center;font-size:10px;font-weight:700;line-height:16px;text-shadow:0 1px 3px #000}
+.mission em{font-style:normal;font-weight:700;color:var(--gold);font-size:12px;white-space:pre-wrap}
+.mission button{background:#ffffff18;color:var(--mute);border-radius:99px;padding:9px 12px;font-weight:700;font-size:12px}
+.mission.full{border-left-color:var(--g);box-shadow:0 0 16px -4px var(--g)}.mission.full button{background:var(--g);color:#04251a;animation:beat 1.2s infinite}.mission.got{opacity:.55}
+.foot,.alldone{text-align:center;font-size:12px;color:#a9e8d3}.alldone{font-size:44px;padding:12px}.alldone b{display:block;font-size:16px;color:#fff}.alldone{line-height:1.5}
+#mclose{width:36px;height:36px;border-radius:50%;background:var(--line);font-size:16px}
+</style>
 <div id="admin" hidden><header><b>ADMIN</b><button id="shut">Close</button></header>
 <div class="g"><button data-all="" class="on">Just me</button><button data-all="1">Everyone</button></div>
 <span class="label">Coins and strength</span><div class="g"><input id="amt" class="wide" type="number" min="0" placeholder="Amount"><button data-c="addcoins">+ Coins</button><button data-c="removecoins">− Coins</button><button data-c="addpersec">+ Per second</button><button data-c="removepersec">− Per second</button><button data-c="strength" class="wide">Set strength</button></div>
@@ -178,7 +215,11 @@ const soft=u=>u<=19?u:19+4*Math.log(1+(u-19)/10),rolls=(m,f)=>1+Math.log10(Math.
 function odds(w,u=S.up.luck){const e=soft(u),L=1+Math.min(w,11)*.015+e*.012,a=R.map((r,i)=>r[1]*(i?1.3:1)*L**(i-10)),t=a.reduce((x,y)=>x+y);return a.map(x=>x/t)}
 const mutOdds=(u=S.up.luck)=>{const v=u;u=soft(u);let n=0;const a=MUT.map((x,i)=>i&&x[1]?x[1]*1.35*(1+u*.15)*Math.min(1+u*.01,1e50)**++n:0);const t=a.reduce((x,y)=>x+y),T=.29+.46*v/(v+200),k=t?T/t:1;return a.map((x,i)=>i?x*k:1-T)};
 const chance=p=>p.ex!=null?AST[p.ex][1]:odds(p.w,0)[p.r]*SIZE[p.s][1]*(MUT[p.m][1]?mutOdds(0)[p.m]:ALL[p.m-M0][3]);
-const inc=p=>(p.ex!=null?BASE[BASE.length-1]*R[R.length-1][2]*100:BASE[p.w]*R[p.r][2])*Math.sqrt(p.kg/WORLDS[p.w].kg)*MUT[p.m][2]*power(p)*(p.ex!=null?AST[p.ex][2]:1);
+const plain=p=>BASE[p.w]*R[p.r][2]*Math.sqrt(p.kg/WORLDS[p.w].kg)*MUT[p.m][2]*power(p);
+// best normal pet you have ever owned (astral pets never count, so they can't stack on each other)
+const best=()=>S.top=Math.max(S.top||1,...[...S.pets,S.pending].filter(p=>p&&p.ex==null).map(plain));
+const share=p=>Math.round(AST[p.ex][2]*100)+"% of your best pet";
+const inc=p=>p.ex!=null?best()*AST[p.ex][2]:plain(p);
 const animal=p=>p.sp??(p.a??p.w)*3;
 const nameOf=p=>[MUT[p.m][0],p.s?SIZE[p.s][0]:"",p.ex!=null?"":PRE[p.r],PETS[animal(p)][0]].filter(Boolean).join(" ");
 const oneIn=p=>"1 in "+(1/p<10?(1/p).toFixed(1).replace(".0",""):fmt(Math.round(1/p)));
@@ -186,7 +227,7 @@ const SUF=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No"],TENS=["","Dc","Vg",
 function fmt(n){if(!(n<1e306))n=1e306;if(n<1000)return n<10&&n%1?n.toFixed(1):String(Math.floor(n));let i=Math.floor(Math.log10(n)/3),v=n/1000**i;if(v>=999.995){v/=1000;i++}
  const k=i-1,x=k<10?SUF[i]:k%10?UNIT[k%10]+(k<20?"d":TENS[Math.floor(k/10)]):TENS[k/10];return+v.toFixed(2)+x}
 const $=id=>document.getElementById(id);
-const KEY="eggLaunch1",fresh=()=>({v:2,coins:0,str:0,up:{power:0,auto:0,slots:0,luck:0,coin:0,charge:0,sell:0,hatch:0,tap:0},pets:[],bonus:0,seen:Date.now()-60000,boost:{luck:1,power:1},ev:{},next:{},eggs:0,pending:null,best:0,throws:0,mute:false});
+const KEY="eggLaunch1",fresh=()=>({v:2,coins:0,str:0,up:{power:0,auto:0,slots:0,luck:0,coin:0,charge:0,sell:0,hatch:0,tap:0},pets:[],bonus:0,top:0,dex:{},goals:null,day:0,gift:"",last:0,seen:Date.now()-60000,boost:{luck:1,power:1},ev:{},next:{},eggs:0,pending:null,best:0,throws:0,mute:false});
 function load(d){
  if(d.v!==2&&d.pets){const old=[1,1.6,3,7,18,50,150,1000];d.str=Math.round(Math.max(0,10*1.25**(d.level||0)-10)**(1/1.6));
   d.pets=d.pets.map(p=>({w:p.w,r:p.r===7?10:p.r===6?8:p.r,s:0,m:0,kg:+(p.kg/old[p.r]).toFixed(1)}));d.v=2}
@@ -200,7 +241,8 @@ let owns=false;
 const save=()=>{if(owns)S.at=Date.now();try{const j=JSON.stringify(S);localStorage.setItem(KEY2,sig(j)+"."+j);localStorage.removeItem(KEY)}catch(e){}};
 const heightAt=n=>10+n**1.1,maxH=()=>heightAt(Math.floor(S.str));
 const perClick=()=>1+S.up.power,slots=()=>8+S.up.slots*2;
-const petIncome=()=>S.pets.reduce((a,p)=>a+inc(p),0)*(1+S.up.coin*.2),income=()=>Math.max(0,petIncome()+S.bonus),price=p=>Math.max(5,Math.round(inc(p)*20*(1+S.up.sell*.25)));
+const sets=()=>WORLDS.reduce((n,w,i)=>n+([0,1,2].every(j=>S.dex[i*3+j])?1:0),0);
+const petIncome=()=>S.pets.reduce((a,p)=>a+inc(p),0)*(1+S.up.coin*.2)*(1+sets()*.02),income=()=>Math.max(0,petIncome()+S.bonus),price=p=>Math.max(5,Math.round(inc(p)*20*(1+S.up.sell*.25)));
 // key, name, effect, base cost, growth, max level
 const UPS=[["power","Upgrade strength",()=>`+${fmt(perClick())} strength per click`,100,1.6,50],["auto","Autoclicker",()=>`${S.up.auto} clicks per second`,500,1.8,20],["slots","Bigger farm",()=>`${slots()} pet spaces`,1000,3,8],["luck","Luck",()=>`${luckX()} luck for rarities and mutations`,1500,2.5,20],["charge","Power",()=>`${powerX().toFixed(1)}x earnings for new pets`,3000,2.4,20],["sell","Pet trader",()=>`+${S.up.sell*25}% sell value`,2000,2.2,20],["hatch","Quick hatch",()=>`Eggs crack ${(1+S.up.hatch*.2).toFixed(1)}x faster`,800,2.5,10],["tap","Lucky taps",()=>S.up.tap?"Training also earns coins":"Makes training earn coins",1200,2.3,20],["coin","Coin boost",()=>`+${S.up.coin*20}% pet income`,1000,2.4,20]];
 const cost=u=>Math.min(1e303,Math.round(u[3]*u[4]**S.up[u[0]]));
@@ -224,7 +266,7 @@ const PETS=[["Mossbun","#9bdc6a","0"],["Daisycub","#f6e27a","2"],["Pebblepup","#
 const HEAD="Zip,Mallow,Cinder,Frost,Pip,Gloom,Sunny,Rune,Fizz,Thorn,Misty,Volt,Honey,Onyx".split(","),TAIL="paw,wing,tail,fang,puff,drake".split(",");
 for(let i=0;i<84;i++){const hue=i*47%360,c=[0,8,4].map(n=>{const k=(n+hue/30)%12;return Math.round(255*(.66-.27*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,"0")}).join("");PETS.push([HEAD[i%14]+TAIL[(i+Math.floor(i/14))%6],"#"+c,String(i%8)+(i%3?String((i*5+3)%8):"")])}
 // Astral Egg exclusives: name, chance, earnings x, rarity tier
-const AST=[["Cosmo Cub",.5,15,4],["Nova Lynx",.3,30,5],["Quasar Stag",.13,80,6],["Seraph Whale",.05,200,7],["Chrono Dragon",.018,700,8],["The First Star",.002,6000,10]],A0=PETS.length;
+const AST=[["Cosmo Cub",.5,.9,4],["Nova Lynx",.3,1,5],["Quasar Stag",.13,1.25,6],["Seraph Whale",.05,1.5,7],["Chrono Dragon",.018,2,8],["The First Star",.002,3,10]],A0=PETS.length;
 AST.forEach((a,i)=>PETS.push([a[0],["#9fb4ff","#7de0ff","#c9a2ff","#f0f4ff","#ffd36b","#fffbe0"][i],["42","14","37","23","67","046"][i]]));
 const curve=(g,f,pts)=>{g.beginPath();g.moveTo(...pts[0]);for(let i=1;i<pts.length;i+=3)g.bezierCurveTo(...pts[i],...pts[i+1],...pts[i+2]);g.fillStyle=f;g.fill()};
 const limb=(g,c,w,a,b,d)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap="round";g.beginPath();g.moveTo(...a);g.quadraticCurveTo(...b,...d);g.stroke()};
@@ -352,7 +394,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,.slot");i
  if(b.classList.contains("buy"))n([523,659,784,1047],"square",.05);else if(b.dataset.tab)n([440,660],"triangle");else if(b.id==="ok")n([784,1175]);else if(b.id==="swap")n([988,740,988],"square",.05);else if(b.classList.contains("slot"))n([620],"triangle");else n([360],"triangle")},true);
 const tip=document.body.appendChild(document.createElement("div"));tip.id="tip";tip.hidden=true;
 function showTip(e){const el=e.target.closest&&e.target.closest(".slot[data-i]"),p=el&&S.pets[el.dataset.i];tip.hidden=!p;if(!p)return;
- tip.innerHTML=`<b style="color:${R[p.r][3]}">${nameOf(p)}</b>`+[["Rarity",p.ex!=null?R[p.r][0]+" (Astral exclusive)":R[p.r][0]],["Chance",oneIn(chance(p))],["From",p.ex!=null?"Astral Egg":WORLDS[p.w].n],["Size",SIZE[p.s][0]],["Mutation",MUT[p.m][0]||"None"],["Weight",fmt(p.kg)+" kg"],["Power",fmt(power(p))+"x"],["Earns",fmt(inc(p))+"/s"],["Sells for",fmt(price(p))]].map(x=>`<div><span>${x[0]}</span>${x[1]}</div>`).join("");
+ tip.innerHTML=`<b style="color:${R[p.r][3]}">${nameOf(p)}</b>`+[["Rarity",p.ex!=null?R[p.r][0]+" (Astral exclusive)":R[p.r][0]],["Chance",oneIn(chance(p))],["From",p.ex!=null?"Astral Egg":WORLDS[p.w].n],["Size",SIZE[p.s][0]],["Mutation",MUT[p.m][0]||"None"],["Weight",fmt(p.kg)+" kg"],["Power",fmt(power(p))+"x"],["Earns",fmt(inc(p))+"/s"],...(p.ex!=null?[["Strength",Math.round(AST[p.ex][2]*100)+"% of best"]]:[]),["Sells for",fmt(price(p))]].map(x=>`<div><span>${x[0]}</span>${x[1]}</div>`).join("");
  const r=el.getBoundingClientRect();tip.style.left=Math.max(6,Math.min(innerWidth-216,r.left+r.width/2-105))+"px";tip.style.top=(r.top>250?r.top-tip.offsetHeight-6:r.bottom+6)+"px"}
 for(const ev of["pointerover","click"])document.addEventListener(ev,showTip);addEventListener("scroll",()=>tip.hidden=true,true);
 
@@ -387,17 +429,24 @@ function scene(now){
 // luck (upgrade, boost and Lucky Launch) raises the Astral Egg chance, never above 30%
 const eggChance=(e,use={})=>Math.min(.3,e[3]*rolls((1+S.up.luck*.1)*S.boost.luck*(use.luck?100:1),.75));
 const FALL=1.8,keys={};let ptr=null;
-function spawn(use,dur){const out=[];for(const a of specials()){const e=a.e,cash=e[2]==="Money and muscle",n=cash?4+Math.floor(Math.random()*4):6,
- p=cash?1:(e[2]==="Astral Egg"?eggChance(e,use):e[3])*.6;
- for(let i=0;i<n;i++)if(Math.random()<p)out.push({e,x:.1+Math.random()*.8,at:.3+Math.random()*Math.max(.5,dur-FALL-.3),done:false})}return out}
-function grab(it){const e=it.e,n=e[2];let t;
+// very rare drops; luck only nudges them
+const RARE={"Astral Egg":.001,"Lucky Launch":.0015,"Power Juice":.0015,"Giant Spore":.002};
+const nudge=use=>1+S.up.luck*.02+Math.log10(Math.max(1,S.boost.luck))*.1+(use.luck?.25:0);
+function spawn(use,dur){const out=[],live=specials().map(a=>a.e[2]),add=(e,extra)=>out.push({e,...extra,x:.1+Math.random()*.8,at:.3+Math.random()*Math.max(.5,dur-FALL-.3),done:false});
+ for(const e of SPC){const n=e[2],on=live.includes(n);
+  if(n==="Money and muscle"){for(let i=Math.floor(Math.random()*3);i>0;i--)add(e,{plain:true});if(on)for(let i=4+Math.floor(Math.random()*4);i>0;i--)add(e)}
+  else for(let i=on?3:1;i>0;i--)if(Math.random()<(on?.005:RARE[n])*nudge(use))add(e)}
+ return out}
+function grab(it){const e=it.e,n=e[2],k=++flight.combo,bonus=1+Math.min(k-1,8)*.25;let t;
  if(n==="Astral Egg"){S.eggs=(S.eggs||0)+1;t="+1 Astral Egg"}
- else if(n==="Money and muscle"){const c=Math.max(10,Math.round(S.coins*.02)),m=Math.max(1,Math.round(S.str*.01));S.coins+=c;S.str+=m;flight.cash+=c;flight.muscle+=m;t="+"+fmt(c)+" coins"}
- else{const k=n==="Lucky Launch"?"luck":n==="Power Juice"?"power":"giant";S.next={...S.next,[k]:(S.next[k]||0)+1};t="+1 "+n}
+ else if(n==="Money and muscle"){const c=Math.round((it.plain?Math.max(10,petIncome()*5):Math.max(10,S.coins*.02))*bonus),m=it.plain?0:Math.max(1,Math.round(S.str*.01*bonus));S.coins+=c;S.str+=m;flight.cash+=c;flight.muscle+=m;t="+"+fmt(c)+" coins"}
+ else{const key=n==="Lucky Launch"?"luck":n==="Power Juice"?"power":"giant";S.next={...S.next,[key]:(S.next[key]||0)+1};t="+1 "+n}
  if(n!=="Money and muscle")flight.got[n]=(flight.got[n]||0)+1;
- tone(700,.12,"triangle",.12,1400);tone(1050,.14,"sine",.09,1600,.06);save();return t}
-function drawItem(it,x,y,now){const n=it.e[2],c=it.e[5];g.save();glow(g,x,y,42,c,.75);g.translate(x,y);
- g.strokeStyle=c;g.lineWidth=2;g.setLineDash([6,8]);g.lineDashOffset=-now/40;g.beginPath();g.arc(0,0,27,0,TAU);g.stroke();g.setLineDash([]);
+ if(k>1)t+=" · combo "+k;const f=600*1.12**Math.min(k,10);
+ tone(f,.12,"triangle",.12,f*2);tone(f*1.5,.14,"sine",.09,f*2.3,.06);progress("catch");save();return t}
+function drawItem(it,x,y,now){paintItem(g,it,x,y,now,true)}
+function paintItem(g,it,x,y,now,ring){const n=it.e[2],c=it.e[5];g.save();glow(g,x,y,42,c,.75);g.translate(x,y);
+ if(ring){g.strokeStyle=c;g.lineWidth=2;g.setLineDash([6,8]);g.lineDashOffset=-now/40;g.beginPath();g.arc(0,0,27,0,TAU);g.stroke();g.setLineDash([])}
  g.rotate(Math.sin(now/220+it.at*9)*.18);
  if(n==="Astral Egg")drawEgg(g,0,0,.34,0,0,"",true);
  else if(n==="Money and muscle"){for(const[dx,dy]of[[-9,8],[9,5],[0,-7]]){ell(g,dx,dy+3,13,13,"#9a6a00");ell(g,dx,dy,13,13,"#ffd23f");ell(g,dx,dy,9,9,"#ffe889")}g.fillStyle="#7a5200";g.font="800 14px Sora,sans-serif";g.textAlign="center";g.fillText("$",0,-2)}
@@ -421,25 +470,25 @@ function pickupScene(now,W,H,ex,ey,e){const f=flight;g.textAlign="center";
  if(f.items.length&&e<1.8){g.font="600 12px Sora,sans-serif";g.fillStyle="#fff";g.fillText("Drag or use arrows / WASD to catch items",W/2,H-14)}}
 function throwEgg(){
  if(flight||hatch)return;const target=maxH();
- flight={t:performance.now(),target,w:0,flash:0,dur:Math.max(specials().length?6:0,Math.min(1.8+worldAt(target)*.45,4.8))};
+ flight={t:performance.now(),target,w:0,flash:0,dur:Math.max(specials().length?6:3.5,Math.min(1.8+worldAt(target)*.45,4.8))};
  const next={...S.next},use={};for(const k in next)if(next[k]>0){use[k]=1;if(--next[k]<=0)delete next[k]}S.next=next;
- Object.assign(flight,{use,got:{},cash:0,muscle:0,pops:[],x:.5,oy:0,last:flight.t,items:spawn(use,flight.dur)});ptr=null;for(const k in keys)delete keys[k];cv.style.touchAction="none";
+ Object.assign(flight,{use,got:{},cash:0,muscle:0,combo:0,pops:[],x:.5,oy:0,last:flight.t,items:spawn(use,flight.dur)});ptr=null;for(const k in keys)delete keys[k];cv.style.touchAction="none";
  tone(160,.35,"sawtooth",.1,900,.3);ui();
 }
 function land(){
  const w=worldAt(flight.target),use=flight.use,got=flight.got,was=S.boost.luck;if(use.luck)S.boost.luck=was*100;const pet=makePet(w);S.boost.luck=was;
  if(use.power)pet.x=Math.min(1e12,pet.x*100);if(use.giant){pet.kg=+(pet.kg/SIZE[pet.s][2]*SIZE[5][2]).toFixed(1);pet.s=5}
  cv.style.touchAction="";ptr=null;const say=Object.entries(got).map(([n,c])=>c+"x "+n);if(flight.cash)say.push(`+${fmt(flight.cash)} coins, +${fmt(flight.muscle)} strength`);
- if(say.length){banner("You got "+say.join(" · "));[660,880,1320].forEach((f,i)=>tone(f,.2,"triangle",.1,f,i*.1))}S.throws++;S.best=Math.max(S.best,flight.target);flight=null;
+ if(say.length){banner("You got "+say.join(" · "));[660,880,1320].forEach((f,i)=>tone(f,.2,"triangle",.1,f,i*.1))}S.throws++;progress("launch");if(pet.r>=2)progress("rare");if(pet.r>=3)progress("epic");S.best=Math.max(S.best,flight.target);flight=null;
  if(S.pets.length<slots()){S.pets.push(pet);S.pets.sort((a,b)=>inc(b)-inc(a))}else S.pending=pet;
  save();openHatch(pet);
 }
 function openHatch(pet){hatch={pet,t:performance.now(),boost:0,stage:0,bits:[],open:0};$("hatch").style.display="block";$("hint").style.display="";$("card").className="";ui()}
 $("boosts").addEventListener("pointerdown",e=>{if(e.target.id!=="eggbtn"||flight||hatch||S.pending||!(S.eggs>0))return;S.eggs--;
- const k=pick(AST.map(a=>a[1])),pet=Object.assign(makePet(WORLDS.length-1),{ex:k,sp:A0+k,r:AST[k][3]});
+ const k=pick(AST.map(a=>a[1])),pet=Object.assign(makePet(WORLDS.length-1),{ex:k,sp:A0+k,r:AST[k][3],m:0,s:0,x:1});
  if(S.pets.length<slots()){S.pets.push(pet);S.pets.sort((a,b)=>inc(b)-inc(a))}else S.pending=pet;save();openHatch(pet)});
 function cardButtons(){
- const p=hatch.pet;if(S.pending!==p)return`<div id="note">${p.ex!=null?"You got it from the Astral Egg! Added to your farm":"Added to your farm"}</div><button id="ok">Collect</button>`;
+ const p=hatch.pet;if(S.pending!==p)return`<div id="note">${p.ex!=null?share(p)+". Added to your farm":"Added to your farm"}</div><button id="ok">Collect</button>`;
  const low=[...S.pets].sort((a,b)=>inc(a)-inc(b))[0];hatch.low=low;
  return`<div id="note">Your farm is full. Sell one to continue.</div><button id="swap">Sell ${nameOf(low)} (${fmt(inc(low))}/s) for ${fmt(price(low))}, keep new pet</button><button id="ok">Sell new pet for ${fmt(price(p))}</button>`}
 function finish(swap){
@@ -485,13 +534,77 @@ function hatchScene(now){
  h.globalAlpha=Math.max(0,1-e*3);h.fillStyle="#fff";h.fillRect(0,0,W,H);h.globalAlpha=1;
 }
 
+// ---------- quests, daily gift, pet index ----------
+// 12 goals a day, shown 3 at a time: [type, amount], each set harder than the last
+const GOALS=[[["launch",3],["train",30],["catch",3]],[["launch",8],["train",100],["rare",1]],[["catch",12],["launch",20],["rare",3]],[["train",400],["launch",40],["epic",1]]];
+const GNAME={launch:n=>`Launch ${n} eggs`,train:n=>`Press Train ${n} times`,catch:n=>`Catch ${n} pickups`,rare:n=>`Hatch ${n} Rare or better`,epic:n=>`Hatch ${n} Epic or better`};
+// each goal's reward: [share of your coins, share of your strength], with a floor for new players
+const GPAY=[[[.02,0],[0,.01],[.03,0]],[[.04,0],[0,.02],[.03,.01]],[[.06,0],[0,.03],[.08,.02]],[[0,.05],[.12,0],[.2,.05]]];
+function goalPay(i){const st=S.goals.stage,[a,b]=GPAY[st][i],n=st*3+i+1;
+ return{c:a?Math.round(Math.max(250*n,income()*60*n,S.coins*a)):0,m:b?Math.round(Math.max(3*n,S.str*b)):0}}
+const payText=({c,m})=>[c?`🪙 ${fmt(c)}`:"",m?`💪 ${fmt(m)}`:""].filter(Boolean).join("  ");
+function daily(){if(S.goals?.date!==today())S.goals={date:today(),stage:0,p:[0,0,0],got:[0,0,0]};return S.goals}
+function progress(t){const d=daily();(GOALS[d.stage]||[]).forEach(([type,n],i)=>{if(type!==t||d.p[i]>=n)return;if(++d.p[i]===n){banner(`🎯 Goal complete: ${GNAME[t](n)}. Claim it in Goals.`);save()}})}
+function claimGoal(i){const d=daily(),q=GOALS[d.stage]?.[i];if(!q||d.got[i]||d.p[i]<q[1])return;
+ const r=goalPay(i);S.coins+=r.c;S.str+=r.m;d.got[i]=1;banner(`🎯 You got ${payText(r)}`);[660,990,1320].forEach((f,k)=>tone(f,.15,"square",.05,f,k*.07));
+ if(d.got.every(Boolean)){d.stage++;d.p=[0,0,0];d.got=[0,0,0];if(d.stage===GOALS.length){S.eggs=(S.eggs||0)+1;banner("🥚 You got an Astral Egg for finishing all 12 goals!")}}
+ save();ui()}
+const GICON={launch:"🚀",train:"🏋️",catch:"🧲",rare:"💎",epic:"👑"};
+function goalsView(){const d=daily(),set=GOALS[d.stage],total=Math.min(12,d.stage*3+d.got.filter(Boolean).length);
+ const track=`<div class="mtop"><b>DAILY MISSIONS</b><span>${total} / 12</span></div><div class="track">${Array.from({length:12},(_,i)=>`<i class="${i<total?"on":""}"></i>`).join("")}<u class="${total===12?"on":""}">🥚</u></div>`;
+ if(!set)return`<div class="board">${track}<div class="alldone">🏆<b>All missions complete!</b>New ones arrive tomorrow.</div></div>`;
+ return`<div class="board">${track}<p class="tier">Tier ${d.stage+1} · ${["Warm up","Getting serious","Hard","Expert"][d.stage]} ${"★".repeat(d.stage+1)}</p>`+set.map(([t,n],i)=>{const full=d.p[i]>=n,got=d.got[i];
+  return`<div class="mission${got?" got":full?" full":""}"><i>${got?"✅":GICON[t]}</i><div><b>${GNAME[t](n)}</b><div class="meter"><s style="width:${d.p[i]/n*100}%"></s><span>${d.p[i]} / ${n}</span></div><em data-rw="${i}"></em></div><button data-goal="${i}" ${got||!full?"disabled":""}>${got?"Claimed":"Claim"}</button></div>`}).join("")+`<p class="foot">Finish all 12 to win an Astral Egg</p></div>`}
+const today=()=>new Date().toLocaleDateString("en-CA");
+// coin gifts are a share of what you hold right now (with a floor so new players still get something)
+const GIFTS=[{pct:.1},{pct:.05,items:["luck"]},{pct:.2},{pct:.1,items:["power"]},{pct:.3,str:.05},{pct:.15,items:["giant","luck"]},{pct:.75,items:["egg","power","giant"]}];
+const PRIZE={coins:["Money and muscle","Coins"],luck:["Lucky Launch","Lucky Launch"],power:["Power Juice","Power Juice"],giant:["Giant Spore","Giant Spore"],egg:["Astral Egg","Astral Egg"],str:["","Strength"]};
+const giftPay=d=>Math.round(Math.max(500*(d+1),income()*300*(d+1),S.coins*GIFTS[d].pct));
+const giftStr=d=>GIFTS[d].str?Math.max(5,Math.round(S.str*GIFTS[d].str)):0;
+const icons={};
+function icon(k){if(icons[k])return icons[k];const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");
+ if(k==="str"){x.font="80px serif";x.textAlign="center";x.textBaseline="middle";x.fillText("💪",64,70)}
+ else{const e=SPC.find(e=>e[2]===PRIZE[k][0]);x.translate(64,64);x.scale(1.5,1.5);paintItem(x,{e,at:0},0,0,0,false)}
+ return icons[k]=c.toDataURL()}
+const prizes=d=>["coins",...(GIFTS[d].items||[]),...(GIFTS[d].str?["str"]:[])];
+let won=null;
+function claim(){if(S.gift===today())return;const d=S.day%7,c=giftPay(d),m=giftStr(d);S.coins+=c;S.str+=m;
+ for(const k of GIFTS[d].items||[])if(k==="egg")S.eggs=(S.eggs||0)+1;else S.next={...S.next,[k]:(S.next[k]||0)+1};
+ S.day++;S.gift=today();won={d,c,m,day:S.gift};[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,"triangle",.11,f,i*.08));save();ui()}
+let goalsHtml="",indexKey="";
+const pic=k=>`<img src="${icon(k)}" alt="${PRIZE[k][1]}" title="${PRIZE[k][1]}">`;
+function giftView(ready,d){
+ const card=i=>{const done=i<d||(i===d&&!ready),now=i===d&&ready;
+  return`<div class="gc${i===6?" big":""}${done?" done":""}${now?" now":""}"><small>${now?"TODAY":"DAY "+(i+1)}</small><div class="art">${prizes(i).map(pic).join("")}</div><b data-pay="${i}"></b><span>${prizes(i).slice(1).map(k=>PRIZE[k][1]).join(" + ")||"Coins"}</span>${done?"<em>✓ Claimed</em>":""}</div>`};
+ const reveal=!ready&&won&&won.day===S.gift?`<div class="won"><b>You got</b><div>${prizes(won.d).map((k,i)=>`<figure style="animation-delay:${i*.15}s">${pic(k)}<figcaption>${k==="coins"?"+"+fmt(won.c):k==="str"?"+"+fmt(won.m):PRIZE[k][1]}</figcaption></figure>`).join("")}</div></div>`:"";
+ return`<div class="ghead"><b>🔥 ${S.day} day${S.day===1?"":"s"} collected</b>Coin gifts grow with your coins. Day 7 is the jackpot.</div>${reveal}<div class="gifts">${GIFTS.map((x,i)=>card(i)).join("")}</div><button id="claim" ${ready?"":"disabled"}>${ready?"CLAIM DAY "+(d+1):""}</button>`}
+function extras(wi){
+ for(const p of [...S.pets,S.pending])if(p)S.dex[animal(p)]=1;
+ const ready=S.gift!==today(),d=(ready?S.day:S.day-1)%7,gkey=[ready,d,S.day,won?.day].join();
+ $("giftside").classList.toggle("ready",ready);
+ const box=$("giftbox");if(box.dataset.h!==gkey){box.innerHTML=giftView(ready,d);box.dataset.h=gkey;$("claim").onclick=claim}
+ // only the numbers change between renders, so the button is never swapped out mid-tap
+ box.querySelectorAll("[data-pay]").forEach(b=>b.textContent=fmt(giftPay(+b.dataset.pay)));
+ if(!ready){const mins=Math.ceil((new Date().setHours(24,0,0,0)-Date.now())/60000);$("claim").textContent=`Next gift in ${Math.floor(mins/60)}h ${mins%60}m`}
+ const html=goalsView();
+ $("goalside").classList.toggle("ready",(GOALS[S.goals.stage]||[]).some((q,i)=>!S.goals.got[i]&&S.goals.p[i]>=q[1]));
+ if(html!==goalsHtml){$("goals").innerHTML=goalsHtml=html;$("goals").querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>claimGoal(+b.dataset.goal))}
+ $("goals").querySelectorAll("[data-rw]").forEach(e=>{const i=+e.dataset.rw;e.textContent=S.goals.got[i]?"Reward collected":payText(goalPay(i))});
+ const found=Object.keys(S.dex).length,k=found+"-"+wi;if($("index").hidden||k===indexKey)return;indexKey=k;
+ const card=i=>`<div class="slot"><img alt="" src="${thumb({sp:i,r:0,m:0})}" style="${S.dex[i]?"":"filter:brightness(0) invert(.25)"}"><span>${S.dex[i]?PETS[i][0]:"???"}</span></div>`;
+ const last=Math.min(WORLDS.length-1,Math.max(wi,...Object.keys(S.dex).filter(i=>i<A0).map(i=>Math.floor(i/3)))+1);
+ let out=`<div class="row">${found} / ${PETS.length} found. ${sets()} full sets = +${sets()*2}% pet income.</div>`;
+ for(let i=0;i<=last;i++)out+=`<p class="label set">${i>wi?"???":WORLDS[i].n}</p>`+[0,1,2].map(j=>card(i*3+j)).join("");
+ $("index").innerHTML=out+`<p class="label set">Astral exclusives</p>`+AST.map((a,i)=>card(A0+i)).join("")}
+
 // ---------- interface ----------
 let key="";
 function ui(){
  const busy=!!(flight||hatch),mh=maxH(),wi=worldAt(mh),nx=WORLDS[wi+1];
+ best();extras(wi);
  $("coins").textContent=fmt(S.coins);$("income").textContent="+"+fmt(income());
  $("gain").textContent=`+${fmt(perClick())} per click. Strength ${fmt(Math.floor(S.str))}`;
- $("throw").disabled=busy;$("mute").textContent=S.mute?"Sound off":"Sound on";
+ $("throw").disabled=busy;$("side").hidden=busy;$("mute").textContent=S.mute?"Sound off":"Sound on";
  $("from").textContent=`${WORLDS[wi].n}, ${fmt(Math.round(mh))} m`;$("to").textContent=nx?`Next: ??? at ${fmt(nx.h)} m`:"Final world: extra strength hatches heavier pets";
  $("prog").style.width=(nx?Math.max(3,Math.min(100,(mh-WORLDS[wi].h)/(nx.h-WORLDS[wi].h)*100)):100)+"%";
  for(const u of UPS){const k=u[0],b=$("u_"+k),c=cost(u),now=u[2]();S.up[k]++;const next=u[2]();S.up[k]--;
@@ -502,7 +615,7 @@ function ui(){
  const tags=[S.eggs>0?`<span id="eggbtn" role="button" style="--c:#b9a6ff">x${S.eggs} Astral Egg · tap to open</span>`:"",S.boost.luck>1?tag("#3ee680","🍀 x"+fmt(S.boost.luck)):"",S.boost.power>1?tag("#ffe14d","⚡ x"+fmt(S.boost.power)):"",...Object.keys(S.next||{}).filter(k=>k!=="egg").map(k=>tag("#fff",{luck:"🍀 Next x100 luck",power:"🧃 Next x100 power",giant:"🍄 Next is Giant"}[k]+(S.next[k]>1?" ("+S.next[k]+" launches)":""))),...live.map(a=>tag(a.e[5],`${a.e[1]} ${a.e[0]} ${mmss(a.left)}`))].join("");
  if($("boosts").innerHTML!==tags)$("boosts").innerHTML=tags;
  const k=JSON.stringify([S.pets,wi,S.up.slots,S.up.luck,S.boost,live.map(a=>a.i)]);if(k===key)return;key=k;
- $("farm").innerHTML=Array.from({length:Math.max(S.pets.length,Math.min(slots(),S.pets.length+100))},(_,i)=>{const p=S.pets[i];return p?`<div class="slot" data-i="${i}" style="--c:${R[p.r][3]}"><img alt="${nameOf(p)}" src="${thumb(p)}"><b>${R[p.r][0]}</b><span>${[MUT[p.m][0],SIZE[p.s][0],power(p)>1?power(p)+"x":""].filter(Boolean).join(" ")}</span><span>${fmt(p.kg)} kg, ${fmt(inc(p))}/s</span></div>`:`<div class="slot" style="color:var(--mute)">Empty</div>`}).join("");
+ $("farm").innerHTML=Array.from({length:Math.max(S.pets.length,Math.min(slots(),S.pets.length+100))},(_,i)=>{const p=S.pets[i];return p?`<div class="slot" data-i="${i}" style="--c:${R[p.r][3]}"><img alt="${nameOf(p)}" src="${thumb(p)}"><b>${R[p.r][0]}</b><span>${p.ex!=null?Math.round(AST[p.ex][2]*100)+"% of best":[MUT[p.m][0],SIZE[p.s][0],power(p)>1?power(p)+"x":""].filter(Boolean).join(" ")}</span><span>${fmt(p.kg)} kg, ${fmt(inc(p))}/s</span></div>`:`<div class="slot" style="color:var(--mute)">Empty</div>`}).join("");
  $("worlds").innerHTML=WORLDS.map((w,i)=>i>wi?`<div class="row locked"><div class="swatch" style="background:var(--line)"></div><div style="flex:1"><b>???</b>${fmt(w.h)} m needed</div></div>`:`<div class="row"><div class="swatch" style="background:linear-gradient(${w.sky[0]},${w.sky[1]} 60%,${w.land[1]} 61%)"></div><div style="flex:1"><b>${w.n}</b>${PETS.slice(i*3,i*3+3).map(x=>x[0]).join(", ")}</div><span>${fmt(BASE[i])}/s base</span></div>`).join("");
  const o=rOdds(wi),mu=mOdds(),pc=p=>p>=.01?+(p*100).toFixed(1)+"%":p>0?oneIn(p):"0%",sum=i=>Math.min(1,o.slice(i).reduce((x,y)=>x+y,0));
  $("luckbox").innerHTML=`<div>🍀 Your luck</div><b>x${fmt((1+S.up.luck*.1)*S.boost.luck)}</b><ul><li><strong>${pc(sum(2))}</strong>Rare or better</li><li><strong>${pc(sum(4))}</strong>Legendary or better</li><li><strong>${pc(1-mu[0])}</strong>Mutation</li></ul>`;
@@ -511,9 +624,13 @@ function ui(){
 const ICON={power:["💪","#ff7a45"],auto:["🤖","#55c8f2"],slots:["🏡","#8fd66b"],luck:["🍀","#3ee680"],charge:["⚡","#ffe14d"],sell:["🤝","#ff7fb0"],hatch:["🐣","#ffab2e"],tap:["👆","#b46bff"],coin:["🪙","#ffcc4d"]};
 $("ups").innerHTML=`<div id="luckbox"></div>`+UPS.map(u=>`<button class="row buy" id="u_${u[0]}" style="--c:${ICON[u[0]][1]}"><i>${ICON[u[0]][0]}</i><div><b></b> <em></em><span></span><small></small></div><strong></strong><u></u></button>`).join("");
 for(const u of UPS)$("u_"+u[0]).onclick=()=>{if(flight||hatch||S.coins<cost(u))return;S.coins-=cost(u);S.up[u[0]]++;tone(440,.1,"triangle",.12,880);save();ui()};
-$("train").onclick=e=>{if(!e.isTrusted)return;S.str+=perClick();if(S.up.tap)S.coins+=S.up.tap*(1+income()*.02);tone(300,.05,"triangle",.08,500);ui()};
+$("train").onclick=e=>{if(!e.isTrusted)return;S.str+=perClick();if(S.up.tap)S.coins+=S.up.tap*(1+income()*.02);tone(300,.05,"triangle",.08,500);progress("train");ui()};
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>ui()));
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>document.querySelectorAll("nav button").forEach(o=>{o.classList.toggle("on",o===b);$(o.dataset.tab).hidden=o!==b}));
 $("throw").onclick=throwEgg;
+const TITLES={index:"Pet Index",goals:"Goals",giftbox:"Daily gift"},closeModal=()=>$("modal").hidden=true;
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const id=b.dataset.open;for(const k in TITLES)$(k).hidden=k!==id;$("mtitle").textContent=TITLES[id];$("modal").hidden=false;ui();$("mclose").focus()});
+$("mclose").onclick=closeModal;$("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
 $("hc").onclick=()=>{if(hatch&&!hatch.open)hatch.boost+=.4};
 $("mute").onclick=()=>{S.mute=!S.mute;save();ui()};
 addEventListener("keydown",e=>{if(flight&&/^(Arrow|Key[WASD]$)/.test(e.code)){keys[e.code]=true;e.preventDefault()}});
@@ -521,11 +638,12 @@ addEventListener("keyup",e=>delete keys[e.code]);addEventListener("blur",()=>{fo
 const aim=e=>{if(!flight)return;const r=cv.getBoundingClientRect();ptr={x:e.clientX-r.left,y:e.clientY-r.top-(e.pointerType==="touch"?40:0)}};
 cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);aim(e)});cv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||ptr)aim(e)});
 for(const n of["pointerup","pointercancel","pointerleave"])cv.addEventListener(n,()=>ptr=null);
-addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();if(e.repeat)return;if(!hatch)throwEgg();else if(!hatch.open)hatch.boost+=.4;else if($("card").className&&!S.pending)finish(false)}});
+addEventListener("keydown",e=>{if(!$("modal").hidden){if(e.code==="Escape")closeModal();return}if(e.code==="Space"){e.preventDefault();if(e.repeat)return;if(!hatch)throwEgg();else if(!hatch.open)hatch.boost+=.4;else if($("card").className&&!S.pending)finish(false)}});
 let armed=0;
 $("reset").onclick=()=>{if(Date.now()-armed<3000){S=fresh();flight=null;close();armed=0;save();ui();$("reset").textContent="Start over"}else{armed=Date.now();$("reset").textContent="Tap again to erase everything";setTimeout(()=>$("reset").textContent="Start over",3000)}};
 let last=Date.now(),saved=last;
-setInterval(()=>{const n=Date.now();const dt=Math.min((n-last)/1000,60);S.coins+=income()*dt;S.str+=S.up.auto*perClick()*dt;last=n;if(n-saved>3000){save();saved=n}ui()},200);
+setInterval(()=>{const n=Date.now();const dt=Math.min((n-last)/1000,60),gap=S.last?n-S.last:0;S.last=n;
+ if(gap>60000){const c=Math.round(income()*Math.min(gap/1000,14400)*.5);if(c>0){S.coins+=c;banner(`👋 Welcome back! You got ${fmt(c)} coins while you were away`);save()}}else S.coins+=income()*dt;S.str+=S.up.auto*perClick()*dt;last=n;if(n-saved>3000){save();saved=n}ui()},200);
 addEventListener("pagehide",save);
 // ---------- event weather ----------
 const calmSky=matchMedia("(prefers-reduced-motion:reduce)").matches,puffs={};
