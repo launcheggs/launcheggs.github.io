@@ -184,7 +184,7 @@ const nameOf=p=>[MUT[p.m][0],p.s?SIZE[p.s][0]:"",p.ex!=null?"":PRE[p.r],PETS[ani
 const oneIn=p=>"1 in "+(1/p<10?(1/p).toFixed(1).replace(".0",""):fmt(Math.round(1/p)));
 const SUF=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No"],TENS=["","Dc","Vg","Tg","Qag","Qig","Sxg","Spg","Ocg","Nog","Ce"],UNIT=["","U","D","T","Qa","Qi","Sx","Sp","O","N"];
 function fmt(n){if(!(n<1e306))n=1e306;if(n<1000)return n<10&&n%1?n.toFixed(1):String(Math.floor(n));let i=Math.floor(Math.log10(n)/3),v=n/1000**i;if(v>=999.995){v/=1000;i++}
- const k=i-1,x=k<11?SUF[i]:k%10?UNIT[k%10]+(k<20?"d":TENS[Math.floor(k/10)]):TENS[k/10];return+v.toFixed(2)+x}
+ const k=i-1,x=k<10?SUF[i]:k%10?UNIT[k%10]+(k<20?"d":TENS[Math.floor(k/10)]):TENS[k/10];return+v.toFixed(2)+x}
 const $=id=>document.getElementById(id);
 const KEY="eggLaunch1",fresh=()=>({v:2,coins:0,str:0,up:{power:0,auto:0,slots:0,luck:0,coin:0,charge:0,sell:0,hatch:0,tap:0},pets:[],bonus:0,seen:Date.now()-60000,boost:{luck:1,power:1},ev:{},next:{},eggs:0,pending:null,best:0,throws:0,mute:false});
 function load(d){
@@ -373,34 +373,64 @@ function scene(now){
  const arrive=Math.max(0,(p-.82)/.18),off=w===0?p*flight.dur*H*.9:(1-arrive)*H*.5;
  world(g,W,H,w,now,off);weather(now);
  if(w===0&&off<H*.4)launcher(g,W/2,base+off,0);
- if(p>.3&&p<.75)flight.got.forEach((e,i)=>{g.font="34px serif";g.textAlign="center";const q=(p-.3)/.45;g.fillText(e[1],W*(.3+i*.2),q*H*.8)});
  const speed=Math.sin(Math.PI*p);
  g.strokeStyle="#fff";g.lineWidth=2;for(let i=0;i<22;i++){const x=rnd(i,21)*W,y=(rnd(i,22)*H+e*900*(.6+rnd(i,23)))%(H+80)-40;g.globalAlpha=speed*.5;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+60*speed);g.stroke()}g.globalAlpha=1;
- const y=base-44-(base-44-H*.45)*Math.min(p*4,1),x=W/2+Math.sin(e*5)*10;
+ const[x,y]=steer(now,W,H,base-44-(base-44-H*.6)*Math.min(p*4,1),e-wind);
  for(let i=1;i<9;i++)glow(g,x+Math.sin(e*5-i*.3)*5,y+i*14,20-i*1.6,"#ffcc4d",speed*.7);
  drawEgg(g,x,y,.55,calm?0:e*7*(1-p));
  const f=1-(now-flight.flash)/500;if(f>0&&w>0){g.globalAlpha=f*.7;g.fillStyle="#fff";g.fillRect(0,0,W,H);g.globalAlpha=1}
+ pickupScene(now,W,H,x,y,e-wind);
  $("alt").innerHTML=`<span class="num">${fmt(Math.round(alt))} m</span><span class="label">${WORLDS[w].n}</span>`;
  if(p>=1&&e>wind+flight.dur+.25)land();
 }
 
 // luck (upgrade, boost and Lucky Launch) raises the Astral Egg chance, never above 30%
 const eggChance=(e,use={})=>Math.min(.3,e[3]*rolls((1+S.up.luck*.1)*S.boost.luck*(use.luck?100:1),.75));
-function pickups(use){return specials().filter(a=>Math.random()<(a.e[2]==="Astral Egg"?eggChance(a.e,use):a.e[3])).map(a=>a.e)}
+const FALL=1.8,keys={};let ptr=null;
+function spawn(use,dur){const out=[];for(const a of specials()){const e=a.e,cash=e[2]==="Money and muscle",n=cash?4+Math.floor(Math.random()*4):6,
+ p=cash?1:(e[2]==="Astral Egg"?eggChance(e,use):e[3])*.6;
+ for(let i=0;i<n;i++)if(Math.random()<p)out.push({e,x:.1+Math.random()*.8,at:.3+Math.random()*Math.max(.5,dur-FALL-.3),done:false})}return out}
+function grab(it){const e=it.e,n=e[2];let t;
+ if(n==="Astral Egg"){S.eggs=(S.eggs||0)+1;t="+1 Astral Egg"}
+ else if(n==="Money and muscle"){const c=Math.max(10,Math.round(S.coins*.02)),m=Math.max(1,Math.round(S.str*.01));S.coins+=c;S.str+=m;flight.cash+=c;flight.muscle+=m;t="+"+fmt(c)+" coins"}
+ else{const k=n==="Lucky Launch"?"luck":n==="Power Juice"?"power":"giant";S.next={...S.next,[k]:(S.next[k]||0)+1};t="+1 "+n}
+ if(n!=="Money and muscle")flight.got[n]=(flight.got[n]||0)+1;
+ tone(700,.12,"triangle",.12,1400);tone(1050,.14,"sine",.09,1600,.06);save();return t}
+function drawItem(it,x,y,now){const n=it.e[2],c=it.e[5];g.save();glow(g,x,y,42,c,.75);g.translate(x,y);
+ g.strokeStyle=c;g.lineWidth=2;g.setLineDash([6,8]);g.lineDashOffset=-now/40;g.beginPath();g.arc(0,0,27,0,TAU);g.stroke();g.setLineDash([]);
+ g.rotate(Math.sin(now/220+it.at*9)*.18);
+ if(n==="Astral Egg")drawEgg(g,0,0,.34,0,0,"",true);
+ else if(n==="Money and muscle"){for(const[dx,dy]of[[-9,8],[9,5],[0,-7]]){ell(g,dx,dy+3,13,13,"#9a6a00");ell(g,dx,dy,13,13,"#ffd23f");ell(g,dx,dy,9,9,"#ffe889")}g.fillStyle="#7a5200";g.font="800 14px Sora,sans-serif";g.textAlign="center";g.fillText("$",0,-2)}
+ else if(n==="Lucky Launch"){limb(g,"#1f7a3d",4,[0,2],[2,14],[10,20]);for(let i=0;i<4;i++){g.save();g.rotate(i*TAU/4+TAU/8);ell(g,-4,-11,7,9,"#35d46a",-.4);ell(g,4,-11,7,9,"#4dff9a",.4);g.restore()}ell(g,0,0,4,4,"#d8ffe6")}
+ else if(n==="Power Juice"){g.fillStyle="#e8f6ff";g.beginPath();g.roundRect(-6,-21,12,10,3);g.fill();g.fillStyle=c;g.beginPath();g.roundRect(-13,-13,26,32,8);g.fill();poly(g,[[3,-8],[-8,5],[-1,5],[-4,15],[8,0],[1,0]],"#fff36b")}
+ else{g.fillStyle="#f6ead0";g.beginPath();g.roundRect(-8,-2,16,21,7);g.fill();g.beginPath();g.ellipse(0,0,21,19,0,Math.PI,TAU);g.fillStyle="#e8402c";g.fill();for(const[a,b,r]of[[-10,-7,4],[3,-13,4],[11,-5,3]])ell(g,a,b,r,r,"#fff")}
+ g.restore()}
+// move the egg, then catch whatever it touches
+function steer(now,W,H,baseY,e){const f=flight,dt=Math.min(.05,(now-f.last)/1000);f.last=now;
+ const dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),dy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
+ let x=f.x*W+dx*W*.95*dt,y=baseY+f.oy*H+dy*H*.8*dt;
+ if(ptr){const ax=ptr.x-x,ay=ptr.y-y,d=Math.hypot(ax,ay),m=Math.min(1,W*2*dt/(d||1));x+=ax*m;y+=ay*m}
+ x=Math.max(30,Math.min(W-30,x));y=Math.max(70,Math.min(H-40,y));f.x=x/W;f.oy=(y-baseY)/H;return[x,y]}
+function pickupScene(now,W,H,ex,ey,e){const f=flight;g.textAlign="center";
+ for(const it of f.items){const q=(e-it.at)/FALL;if(it.done||q<0||q>1)continue;
+  const x=it.x*W+Math.sin(e*3+it.at*7)*12,y=-35+q*(H+70);
+  if(Math.hypot(x-ex,(y-ey)*.85)<48){it.done=true;f.pops.push({x,y,t:now,c:it.e[5],text:grab(it)})}else drawItem(it,x,y,now)}
+ f.pops=f.pops.filter(p=>now-p.t<800);
+ for(const p of f.pops){const q=(now-p.t)/800;g.globalAlpha=1-q;for(let i=0;i<8;i++){const a=i*TAU/8;star(g,p.x+Math.cos(a)*(20+q*45),p.y+Math.sin(a)*(20+q*45),6*(1-q)+1,p.c)}
+  g.font="800 15px Sora,sans-serif";g.lineWidth=4;g.strokeStyle="#000a";const px=Math.max(70,Math.min(W-70,p.x));g.strokeText(p.text,px,p.y-30-q*35);g.fillStyle="#fff";g.fillText(p.text,px,p.y-30-q*35);g.globalAlpha=1}
+ if(f.items.length&&e<1.8){g.font="600 12px Sora,sans-serif";g.fillStyle="#fff";g.fillText("Drag or use arrows / WASD to catch items",W/2,H-14)}}
 function throwEgg(){
  if(flight||hatch)return;const target=maxH();
- flight={t:performance.now(),target,w:0,flash:0,dur:Math.min(1.8+worldAt(target)*.45,4.8)};
- flight.use=S.next||{};S.next={};flight.got=pickups(flight.use);
+ flight={t:performance.now(),target,w:0,flash:0,dur:Math.max(specials().length?6:0,Math.min(1.8+worldAt(target)*.45,4.8))};
+ const next={...S.next},use={};for(const k in next)if(next[k]>0){use[k]=1;if(--next[k]<=0)delete next[k]}S.next=next;
+ Object.assign(flight,{use,got:{},cash:0,muscle:0,pops:[],x:.5,oy:0,last:flight.t,items:spawn(use,flight.dur)});ptr=null;for(const k in keys)delete keys[k];cv.style.touchAction="none";
  tone(160,.35,"sawtooth",.1,900,.3);ui();
 }
 function land(){
  const w=worldAt(flight.target),use=flight.use,got=flight.got,was=S.boost.luck;if(use.luck)S.boost.luck=was*100;const pet=makePet(w);S.boost.luck=was;
  if(use.power)pet.x=Math.min(1e12,pet.x*100);if(use.giant){pet.kg=+(pet.kg/SIZE[pet.s][2]*SIZE[5][2]).toFixed(1);pet.s=5}
- const say=[];for(const e of got){const n=e[2];if(n==="Astral Egg"){S.eggs=(S.eggs||0)+1}
-  else if(n==="Money and muscle"){const c=Math.max(10,Math.round(S.coins*.05)),m=Math.max(1,Math.round(S.str*.03));S.coins+=c;S.str+=m;say.push(`+${fmt(c)} coins, +${fmt(m)} strength`)}
-  else{S.next[n==="Lucky Launch"?"luck":n==="Power Juice"?"power":"giant"]=1}
-  if(n!=="Money and muscle")say.push(`${e[1]} You found ${n}!`)}
- if(say.length){banner(say.join(" · "));[660,880,1320].forEach((f,i)=>tone(f,.2,"triangle",.1,f,i*.1))}S.throws++;S.best=Math.max(S.best,flight.target);flight=null;
+ cv.style.touchAction="";ptr=null;const say=Object.entries(got).map(([n,c])=>c+"x "+n);if(flight.cash)say.push(`+${fmt(flight.cash)} coins, +${fmt(flight.muscle)} strength`);
+ if(say.length){banner("You got "+say.join(" · "));[660,880,1320].forEach((f,i)=>tone(f,.2,"triangle",.1,f,i*.1))}S.throws++;S.best=Math.max(S.best,flight.target);flight=null;
  if(S.pets.length<slots()){S.pets.push(pet);S.pets.sort((a,b)=>inc(b)-inc(a))}else S.pending=pet;
  save();openHatch(pet);
 }
@@ -469,7 +499,7 @@ function ui(){
   b.querySelector("small").textContent=next===now?"":"Next: "+next;b.querySelector("strong").textContent=fmt(c);b.querySelector("u").style.width=Math.min(100,S.coins/c*100)+"%"}
  S.coins=Math.min(S.coins,1e303);S.str=Math.min(S.str,1e303);
  const live=[...active(),...specials()],mmss=ms=>Math.floor(ms/60000)+":"+String(Math.floor(ms/1000)%60).padStart(2,"0"),tag=(c,t)=>`<span style="--c:${c}">${t}</span>`;
- const tags=[S.eggs>0?`<span id="eggbtn" role="button" style="--c:#b9a6ff">x${S.eggs} Astral Egg · tap to open</span>`:"",S.boost.luck>1?tag("#3ee680","🍀 x"+fmt(S.boost.luck)):"",S.boost.power>1?tag("#ffe14d","⚡ x"+fmt(S.boost.power)):"",...Object.keys(S.next||{}).filter(k=>k!=="egg").map(k=>tag("#fff",{luck:"🍀 Next x100 luck",power:"🧃 Next x100 power",giant:"🍄 Next is Giant"}[k])),...live.map(a=>tag(a.e[5],`${a.e[1]} ${a.e[0]} ${mmss(a.left)}`))].join("");
+ const tags=[S.eggs>0?`<span id="eggbtn" role="button" style="--c:#b9a6ff">x${S.eggs} Astral Egg · tap to open</span>`:"",S.boost.luck>1?tag("#3ee680","🍀 x"+fmt(S.boost.luck)):"",S.boost.power>1?tag("#ffe14d","⚡ x"+fmt(S.boost.power)):"",...Object.keys(S.next||{}).filter(k=>k!=="egg").map(k=>tag("#fff",{luck:"🍀 Next x100 luck",power:"🧃 Next x100 power",giant:"🍄 Next is Giant"}[k]+(S.next[k]>1?" ("+S.next[k]+" launches)":""))),...live.map(a=>tag(a.e[5],`${a.e[1]} ${a.e[0]} ${mmss(a.left)}`))].join("");
  if($("boosts").innerHTML!==tags)$("boosts").innerHTML=tags;
  const k=JSON.stringify([S.pets,wi,S.up.slots,S.up.luck,S.boost,live.map(a=>a.i)]);if(k===key)return;key=k;
  $("farm").innerHTML=Array.from({length:Math.max(S.pets.length,Math.min(slots(),S.pets.length+100))},(_,i)=>{const p=S.pets[i];return p?`<div class="slot" data-i="${i}" style="--c:${R[p.r][3]}"><img alt="${nameOf(p)}" src="${thumb(p)}"><b>${R[p.r][0]}</b><span>${[MUT[p.m][0],SIZE[p.s][0],power(p)>1?power(p)+"x":""].filter(Boolean).join(" ")}</span><span>${fmt(p.kg)} kg, ${fmt(inc(p))}/s</span></div>`:`<div class="slot" style="color:var(--mute)">Empty</div>`}).join("");
@@ -486,6 +516,11 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>document.queryS
 $("throw").onclick=throwEgg;
 $("hc").onclick=()=>{if(hatch&&!hatch.open)hatch.boost+=.4};
 $("mute").onclick=()=>{S.mute=!S.mute;save();ui()};
+addEventListener("keydown",e=>{if(flight&&/^(Arrow|Key[WASD]$)/.test(e.code)){keys[e.code]=true;e.preventDefault()}});
+addEventListener("keyup",e=>delete keys[e.code]);addEventListener("blur",()=>{for(const k in keys)delete keys[k];ptr=null});
+const aim=e=>{if(!flight)return;const r=cv.getBoundingClientRect();ptr={x:e.clientX-r.left,y:e.clientY-r.top-(e.pointerType==="touch"?40:0)}};
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);aim(e)});cv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||ptr)aim(e)});
+for(const n of["pointerup","pointercancel","pointerleave"])cv.addEventListener(n,()=>ptr=null);
 addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();if(e.repeat)return;if(!hatch)throwEgg();else if(!hatch.open)hatch.boost+=.4;else if($("card").className&&!S.pending)finish(false)}});
 let armed=0;
 $("reset").onclick=()=>{if(Date.now()-armed<3000){S=fresh();flight=null;close();armed=0;save();ui();$("reset").textContent="Start over"}else{armed=Date.now();$("reset").textContent="Tap again to erase everything";setTimeout(()=>$("reset").textContent="Start over",3000)}};
@@ -583,7 +618,7 @@ function apply({cmd,n,text,author}){
  else if(cmd==="luck"||cmd==="power"){S.boost={...S.boost,[cmd]:n};banner(n>1?`${cmd==="luck"?"🍀":"⚡"} x${fmt(n)} ${cmd} is on!`:`The ${cmd} boost has ended.`)}
  else if(cmd==="unlockall"){S.str=Math.max(S.str,1.25e6);for(const u of UPS)S.up[u[0]]=Math.max(S.up[u[0]],u[5])}
  else if(cmd==="event"){if(!text){S.ev={};banner("Admin events stopped.")}else if(n>Date.now()){const e=[...EV,...SPC].find(e=>eid(e)===text);if(e){S.ev={...S.ev,[text]:n};banner(`${e[1]} ${e[0]} has started!`)}}}
- else if(cmd==="give"){if(text==="egg"){S.eggs=(S.eggs||0)+1;banner("🥚 You got an Astral Egg! Tap it at the bottom of the game to open it.")}else if(GIVE[text]){S.next={...S.next,[text]:1};banner(`🎁 You got ${GIVE[text][0]}! It works on your next launch.`)}}
+ else if(cmd==="give"){if(text==="egg"){S.eggs=(S.eggs||0)+1;banner("🥚 You got an Astral Egg! Tap it at the bottom of the game to open it.")}else if(GIVE[text]){S.next={...S.next,[text]:(S.next[text]||0)+1};banner(`🎁 You got ${GIVE[text][0]}! It works on your next launch.`)}}
  else if(cmd==="announcement")banner("📢 "+text+(author?" — "+author:""));
  else if(cmd==="updateannouncement")banner("A new update is out. Please refresh the page to get it.",true);
  else if(LEVELS[cmd]){const u=UPS.find(u=>u[0]===LEVELS[cmd]);S.up[u[0]]=Math.max(0,Math.floor(n)-1)}
