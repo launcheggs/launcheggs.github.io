@@ -20,6 +20,63 @@ button:disabled{cursor:default}
 .label{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.12em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+#shop,#roll{position:fixed;inset:0;z-index:40;overflow:auto;padding:16px;color:#fff}#shop{background:#05060cd9;display:flex;padding:14px}#roll{background:radial-gradient(circle at 50% 0,#6a3ad6 0,#24145c 40%,#090720 100%)}#shop[hidden],#roll[hidden]{display:none}
+@keyframes drift{to{background-position:180px 320px,180px 320px,180px 320px,0 0}}
+#roll button{width:auto;cursor:pointer;background:linear-gradient(180deg,#ffe27a,#ffab2e);color:#241800;border:0;border-radius:12px;padding:10px 14px;font-weight:800;box-shadow:0 4px 0 #a86400}
+#roll small{display:block;opacity:.75;font-size:11px}.legg img{filter:hue-rotate(150deg) saturate(2) drop-shadow(0 0 8px #ffd36b)}
+.present{position:relative;width:130px;height:130px;margin:14px auto;animation:bob 1.6s ease-in-out infinite;filter:drop-shadow(0 0 18px #ffcc4d)}
+.pbox,.lid{position:absolute;background:linear-gradient(90deg,transparent 42%,#ffd23f 42% 58%,transparent 58%),linear-gradient(135deg,#ff5a8a,#b3124f);border-radius:8px}.pbox{left:12px;right:12px;bottom:0;height:86px}.lid{left:2px;right:2px;top:20px;height:30px;box-shadow:0 5px 8px #0006;z-index:1;transition:.5s cubic-bezier(.3,1.6,.5,1)}
+.lid u,.lid u:before,.lid u:after{position:absolute;width:30px;height:22px;border:8px solid #ffd23f;border-radius:50% 50% 0 50%;box-sizing:border-box}.lid u{border:0;left:50%;top:-20px;width:0}.lid u:before,.lid u:after{content:"";left:-30px}.lid u:after{left:0;transform:scaleX(-1)}
+.present.shake{animation:shake .16s linear infinite}.present.open .lid{transform:translate(50px,-110px) rotate(55deg)}
+@keyframes bob{50%{transform:translateY(-9px)}}@keyframes shake{25%{transform:rotate(-12deg) scale(1.12)}75%{transform:rotate(12deg) scale(1.12)}}
+#roll{z-index:50;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden}#roll>*{width:100%;max-width:420px;margin:8px auto;position:relative}#roll .present{width:130px}
+#reelwrap{overflow:hidden;border:3px solid #ffcc4d;border-radius:16px;background:#110e2b;box-shadow:0 0 30px #ffcc4d88}#reelwrap:after{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 2px);width:4px;background:#fff;box-shadow:0 0 14px #fff}
+#reel{display:flex;width:max-content;padding:10px 0}#reel>div{width:90px;box-sizing:border-box;margin:0 3px;border-bottom:5px solid var(--c);border-radius:8px;padding:8px 2px;font-size:10px;background:color-mix(in srgb,var(--c) 35%,#1b1740)}#reel img{width:56px;height:56px}
+#prize b{display:block;font:800 24px Unbounded,system-ui,sans-serif;color:var(--c)}#prize .big img{width:130px;height:130px;animation:pop2 .6s cubic-bezier(.2,2,.4,1);filter:drop-shadow(0 0 24px var(--c))}@keyframes pop2{from{transform:scale(0) rotate(-180deg)}}
+#roll.prized:before{content:"";position:absolute;left:50%;top:40%;width:200vmax;height:200vmax;margin:-100vmax;background:repeating-conic-gradient(var(--c) 0 8deg,transparent 8deg 22deg);opacity:.18;animation:rays 12s linear infinite}@keyframes rays{to{transform:rotate(1turn)}}
+#roll i.conf{position:absolute;left:50%;top:40%;width:9px;height:14px;margin:0;animation:burst 1.6s ease-out forwards}@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(720deg);opacity:0}}
+#flash{position:fixed!important;inset:0;max-width:none!important;margin:0!important;background:#fff;pointer-events:none;opacity:0;z-index:3}#flash.go{animation:fl .5s ease-out}@keyframes fl{from{opacity:1}}
+#leggbtn{pointer-events:auto;cursor:pointer;font-size:14px!important;background:linear-gradient(90deg,#b8860b,#ff5ad1)!important}
+</style>
+<style>
+#shopBtn{position:relative;display:inline-flex;align-items:center;gap:7px;vertical-align:middle;margin:0 4px;padding:6px 7px 6px 12px;border-radius:99px;font:800 13px Unbounded,system-ui,sans-serif;letter-spacing:.06em;color:#241800;background:linear-gradient(180deg,#ffe98f,#ffab2e);box-shadow:0 4px 0 #a86400,0 0 18px -3px #ffcc4d;transition:transform .12s,filter .12s}
+#shopBtn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}#shopBtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #a86400}
+#shopBtn:disabled{opacity:.45}#shopBtn i{font-style:normal;font-size:17px}
+#shopBtn em{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11px;background:#241246;color:#ffdf85;border-radius:99px;padding:4px 9px 4px 5px;letter-spacing:0}
+#shopBtn.ready::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}
+.tk{display:inline-grid;place-items:center;flex:none;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffb21e 70%);box-shadow:inset 0 0 0 2px #c77d00;text-decoration:none}
+.tk::before{content:"★";font:9px/1 system-ui;color:#7a4a00}
+#shop .box{width:100%;max-width:480px;max-height:100%;overflow:auto;overscroll-behavior:contain;margin:auto;border:2px solid #6d55d9;border-radius:24px;background:linear-gradient(180deg,#2a1a63,#141031 40%,#0b0a1c);box-shadow:0 0 60px -10px #7c5cff}
+#shop .srow{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#2a1a63f2;border-bottom:1px solid #ffffff1c}
+#shop .srow>b{flex:1;font:800 18px Unbounded,system-ui,sans-serif;color:#ffdf85}
+#tok{display:flex;align-items:center;gap:6px;font:800 14px Unbounded,system-ui,sans-serif;background:#0007;border:2px solid #ffcc4d;border-radius:99px;padding:5px 12px 5px 6px}
+#tok .tk{width:20px;height:20px}
+#shopClose{width:36px;height:36px;flex:none;border-radius:50%;background:#ffffff1a;font-size:15px}
+.sbody{padding:0 14px 14px}
+#shopmsg{text-align:center;font-weight:700;font-size:13px;color:#8dffb8;padding:10px 0 0}#shopmsg:empty{display:none}
+#shop h3{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 8px;font:800 12px Unbounded,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+#shop h3 span{font:600 11px Sora,sans-serif;letter-spacing:0;text-transform:none;color:#b9b3e6}
+#shop img{width:100%;height:100%;object-fit:contain}
+#shop [data-buy]{display:flex;justify-content:center;align-items:center;gap:6px;width:100%;margin-top:auto;padding:10px;border-radius:12px;font:800 14px Unbounded,system-ui,sans-serif;color:#241800;background:linear-gradient(180deg,#ffe27a,#ffab2e);box-shadow:0 4px 0 #a86400}
+#shop [data-buy]:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #a86400}
+#shop [data-buy]:disabled{background:#322d55;color:#a29dc4;box-shadow:none}#shop [data-buy]:disabled .tk{filter:grayscale(.8)}
+.crate{margin-top:12px;text-align:center;border:2px solid #ffcc4d;border-radius:20px;padding:12px;background:radial-gradient(circle at 50% 22%,#8a3fd0,#3a1d7a 45%,#1b1442 80%);box-shadow:0 0 28px -10px #ffcc4d}
+.crate>b{display:block;font:800 20px Unbounded,system-ui,sans-serif;color:#ffdf85}.crate>small{display:block;font-size:12px;color:#d8d4ff;margin-top:4px}
+.crate .present{margin:18px auto 14px}.crate [data-buy]{padding:14px!important;font-size:16px!important}
+.crate details{margin-top:12px;text-align:left}.crate summary{cursor:pointer;text-align:center;font-size:12px;font-weight:700;color:#d8d4ff}
+.odd{display:grid;grid-template-columns:30px 1fr 42px;align-items:center;gap:8px;margin-top:6px;font-size:12px}
+.odd>span{height:30px}.odd div u{display:block;height:5px;margin-top:4px;border-radius:9px;background:#0007;overflow:hidden;text-decoration:none}.odd div u::before{content:"";display:block;height:100%;width:var(--w);background:var(--c)}
+.odd>b{text-align:right;color:var(--c)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scard{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:12px 10px 14px;border:2px solid var(--c);border-radius:18px;background:radial-gradient(circle at 50% 24%,color-mix(in srgb,var(--c) 45%,#1b1442),#171236 70%)}
+.scard>span{width:66px;height:66px}.scard>b{font-size:13px}.scard>small{font-size:11px;color:#cbc6ee;line-height:1.35;margin-bottom:6px}
+.scard>em{position:absolute;top:7px;right:7px;font:700 10px Sora,sans-serif;font-style:normal;background:#000a;border-radius:99px;padding:2px 7px}
+.scard.wide{grid-column:1/-1;display:grid;grid-template-columns:60px 1fr 110px;text-align:left;column-gap:10px;padding:12px}
+.scard.wide>span{width:60px;height:60px}.scard.wide small{display:block;font-size:11px;color:#cbc6ee}.scard.wide [data-buy]{margin:0}
+.legg img{filter:hue-rotate(150deg) saturate(2) drop-shadow(0 0 8px #ffd36b)}
+@media(max-width:430px){#shopBtn{margin:0;padding-left:10px;gap:5px}#shopBtn i{display:none}}
+</style>
 </head>
 <body>
 <main>
@@ -32,7 +89,7 @@ h1{font:800 17px Unbounded,system-ui,sans-serif;letter-spacing:.04em}h1 span{col
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .stat b{display:block;font-size:22px;margin-top:2px}#coins{color:var(--gold)}#income{color:#5ee6a8}
 </style>
-<header><h1>LAUNCH<span>EGGS</span> (BETA)</h1><p id="beta">This project is currently in Beta. Expect regular feature updates.</p><span><button id="adminBtn" hidden>Admin</button> <button id="auth">Sign in with Google</button> <button id="mute">Sound on</button></span></header>
+<header><h1>LAUNCH<span>EGGS</span> (BETA)</h1><p id="beta">This project is currently in Beta. Expect regular feature updates.</p><span><button id="adminBtn" hidden>Admin</button> <button id="auth">Sign in with Google</button> <button id="shopBtn" aria-label="Open the shop"><i>🛍️</i><span>SHOP</span><em><u class="tk"></u><b id="shopbal">0</b></em></button> <button id="mute">Sound on</button></span></header>
 <div class="hud">
 <div class="stat"><span class="label">Coins</span><b class="num" id="coins">0</b></div>
 <div class="stat"><span class="label">Per second</span><b class="num" id="income">0</b></div>
@@ -163,6 +220,8 @@ nav button.on{background:var(--line);color:var(--text)}
 .foot,.alldone{text-align:center;font-size:12px;color:#a9e8d3}.alldone{font-size:44px;padding:12px}.alldone b{display:block;font-size:16px;color:#fff}.alldone{line-height:1.5}
 #mclose{width:36px;height:36px;border-radius:50%;background:var(--line);font-size:16px}
 </style>
+<div id="shop" hidden><div class="box" role="dialog" aria-modal="true" aria-label="Shop"><div class="srow"><b>EGG SHOP</b><span id="tok"></span><button id="shopClose" aria-label="Close shop">✕</button></div><div class="sbody"><p id="shopmsg"></p><div id="shoplist"></div></div></div></div>
+<div id="roll" hidden></div>
 <div id="admin" hidden><header><b>ADMIN</b><button id="shut">Close</button></header>
 <div class="g"><button data-all="" class="on">Just me</button><button data-all="1">Everyone</button></div>
 <span class="label">Coins and strength</span><div class="g"><input id="amt" class="wide" type="number" min="0" placeholder="Amount"><button data-c="addcoins">+ Coins</button><button data-c="removecoins">− Coins</button><button data-c="addpersec">+ Per second</button><button data-c="removepersec">− Per second</button><button data-c="strength" class="wide">Set strength</button></div>
@@ -511,9 +570,67 @@ function land(){
  save();openHatch(pet);
 }
 function openHatch(pet){hatch={pet,t:performance.now(),boost:0,stage:0,bits:[],open:0};$("hatch").style.display="block";$("hint").style.display="";$("card").className="";ui()}
-$("boosts").addEventListener("pointerdown",e=>{if(e.target.id!=="eggbtn"||flight||hatch||S.pending||!(S.eggs>0))return;S.eggs--;
- const k=pick(AST.map(a=>a[1])),pet=Object.assign(makePet(WORLDS.length-1),{ex:k,sp:A0+k,r:AST[k][3],m:0,s:0,x:1});
+$("boosts").addEventListener("pointerdown",e=>{const L=e.target.id==="leggbtn",key=L?"leggs":"eggs";if((!L&&e.target.id!=="eggbtn")||flight||hatch||S.pending||!(S[key]>0))return;S[key]--;
+ const odds=AST.map(a=>a[1]),k=pick(L?lucky(odds,100):odds),pet=Object.assign(makePet(WORLDS.length-1),{ex:k,sp:A0+k,r:AST[k][3],m:0,s:0,x:1});
  if(S.pets.length<slots()){S.pets.push(pet);S.pets.sort((a,b)=>inc(b)-inc(a))}else S.pending=pet;save();openHatch(pet)});
+// ---------- token shop ----------
+const money=k=>{const[min,secs]={small:[500,60],medium:[2500,300],large:[10000,900]}[k];return Math.round(Math.max(min,petIncome()*secs))};
+function give(k){let t;
+ if(k==="egg"){S.eggs=(S.eggs||0)+1;t="🥚 Astral Egg"}
+ else if(k==="legg"){S.leggs=(S.leggs||0)+1;t="🌟 100% Luck Astral Egg"}
+ else if(GIVE[k]){S.next={...S.next,[k]:(S.next[k]||0)+1};t=GIVE[k][0]}
+ else{const c=money(k);S.coins+=c;t=`💰 ${fmt(c)} coins (${k})`}
+ return"You got "+t+"!"}
+// key, label, chance %
+const CRATE=[["small","Money (small)",30],["medium","Money (medium)",25],["large","Money (large)",20],["giant","Giant Spore",10],["luck","Lucky Launch",8],["power","Power Juice",5],["egg","Astral Egg",1.8],["legg","100% Luck Astral Egg",.2]];
+// unlimited: key, label, token price
+const DAILY=[["giant","🍄 Giant Spore",30],["luck","🍀 Lucky Launch",50],["power","🧃 Power Juice",50],["egg","🥚 Astral Egg",100]],PRICE=10;
+const LOOK={small:["coins","#8fd66a"],medium:["coins","#3da5ff"],large:["coins","#b46bff"],giant:["giant","#a6e84a"],luck:["luck","#4dff9a"],power:["power","#ff6ad5"],egg:["egg","#b9a6ff"],legg:["egg","#ffd36b"]};
+const art=k=>`<span class="${k}">${pic(LOOK[k][0])}</span>`,PRESENT='<div class="present"><div class="lid"><u></u></div><div class="pbox"></div></div>';
+let rolling=false;
+const INFO={giant:"Your next pet hatches Giant",luck:"x100 luck on your next launch",power:"x100 power on your next pet",egg:"Opens into an Astral exclusive pet"};
+let shopState="";
+const shopKey=()=>String(S.tokens||0);
+function shopDraw(){const have=S.tokens||0,top=Math.max(...CRATE.map(c=>c[2])),open=$("shoplist").querySelector("details")?.open;
+ const buy=(k,p)=>`<button data-buy="${k}" ${have<p?"disabled":""}><u class="tk"></u>${p}</button>`,owned=k=>k==="egg"?S.eggs||0:S.next?.[k]||0;
+ shopState=shopKey();$("tok").innerHTML=`<u class="tk"></u>${fmt(have)}`;
+ $("shoplist").innerHTML=`<div class="crate"><b>MYSTERY PRESENT</b><small>One random prize.</small>${PRESENT}${buy("crate",PRICE)}<details ${open?"open":""}><summary>Prizes and chances</summary>${CRATE.map(([k,n,p])=>`<div class="odd" style="--c:${LOOK[k][1]};--w:${p/top*100}%">${art(k)}<div>${n}<u></u></div><b>${p}%</b></div>`).join("")}</details></div>`
+ +`<h3>Items<span>Buy as often as you like</span></h3><div class="sgrid">`+DAILY.map(([k,n,p])=>`<div class="scard" style="--c:${LOOK[k][1]}">${owned(k)?`<em>You have ${owned(k)}</em>`:""}${art(k)}<b>${n.slice(n.indexOf(" ")+1)}</b><small>${INFO[k]}</small>${buy(k,p)}</div>`).join("")+`</div>`
+ +`<h3>Coins<span>Buy as often as you like</span></h3><div class="sgrid"><div class="scard wide" style="--c:#8fd66a">${art("small")}<div><b>${fmt(money("small"))} coins</b><small>Added straight away</small></div>${buy("money",PRICE)}</div></div>`}
+// keeps the header badge and an open shop up to date
+function shopSync(busy){const b=$("shopBtn");$("shopbal").textContent=fmt(S.tokens||0);b.disabled=busy;b.classList.toggle("ready",!busy&&(S.tokens||0)>=PRICE);
+ if($("shop").hidden)return;if(shopKey()!==shopState)shopDraw()}
+const rollOne=()=>{let r=Math.random()*100;return CRATE.find(c=>(r-=c[2])<0)||CRATE[0]};
+// shake the present, burst it open, spin the reel, then reveal
+function spin(win,text){rolling=true;const box=$("roll"),END=40,W=96,color=LOOK[win[0]][1],dur=calm?600:6500;
+ box.className="";box.hidden=false;box.innerHTML=`<div id="flash"></div><h2>Opening...</h2>${PRESENT}`;
+ const gift=box.querySelector(".present"),flash=()=>{const f=$("flash");f.className="";void f.offsetWidth;f.className="go"};
+ gift.classList.add("shake");for(let i=0;i<12;i++)tone(180+i*55,.09,"square",.06,180+i*70,i*.11);
+ setTimeout(()=>{gift.classList.remove("shake");gift.classList.add("open");flash();tone(120,.5,"sawtooth",.15,900)},1400);
+ setTimeout(()=>{const list=Array.from({length:END+5},(_,i)=>i===END?win:rollOne());
+  box.innerHTML=`<div id="flash"></div><h2 id="rtitle">Rolling...</h2><div id="reelwrap"><div id="reel">${list.map(([k,n])=>`<div style="--c:${LOOK[k][1]}">${art(k)}<br>${n}</div>`).join("")}</div></div><div id="prize"></div>`;
+  const reel=$("reel"),half=$("reelwrap").clientWidth/2,to=END*W+W/2-half+(Math.random()-.5)*70,t0=performance.now();let last=-1;
+  const step=now=>{const t=Math.max(0,Math.min(1,(now-t0)/dur)),x=to*(1-(1-t)**4),i=Math.floor((x+half)/W);
+   reel.style.transform=`translateX(${-x}px)`;if(i!==last){last=i;tone(500+t*700,.05,"square",.06)}
+   if(t<1)return requestAnimationFrame(step);
+   reel.children[END].style.boxShadow="0 0 24px 6px var(--c)";$("rtitle").textContent="...";
+   setTimeout(()=>reveal(),700)};requestAnimationFrame(step)},2100);
+ function reveal(){box.style.setProperty("--c",color);box.className="prized";flash();
+  $("rtitle").textContent=win[2]<=2?"🌟 JACKPOT! 🌟":win[2]<=10?"✨ RARE! ✨":"You got";
+  $("prize").innerHTML=`<div class="big">${art(win[0])}</div><b>${win[1]}</b><p>${text}</p><button id="collect">COLLECT</button>`;
+  for(let i=0,n=win[2]<=10?110:50;i<n;i++){const c=document.createElement("i");c.className="conf";const a=Math.random()*TAU,d=80+Math.random()*320;c.style.cssText=`background:hsl(${Math.random()*360} 95% 65%);--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px`;box.append(c)}
+  [523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,"triangle",.12,f,i*.09));
+  $("collect").onclick=()=>{box.hidden=true;rolling=false}}}
+$("shopBtn").onclick=()=>{if(flight||hatch)return;$("shopmsg").textContent=S.tokens?"":"You need tokens to buy things.";$("shop").hidden=false;shopDraw()};
+$("shopClose").onclick=()=>$("shop").hidden=true;
+$("shop").onclick=e=>{if(e.target===$("shop"))$("shop").hidden=true};
+$("shoplist").onclick=e=>{const k=e.target.closest("[data-buy]")?.dataset.buy;if(!k||rolling)return;
+ const item=DAILY.find(d=>d[0]===k),cost=item?item[2]:PRICE;if((S.tokens||0)<cost)return;
+ S.tokens-=cost;let win,t;
+ if(k==="crate"){win=rollOne();t=give(win[0])}else{t=give(k==="money"?"small":k)}
+ save();ui();shopDraw();
+ if(win)spin(win,t);else{$("shopmsg").textContent=t;[784,1047,1319].forEach((f,i)=>tone(f,.2,"triangle",.11,f,i*.08))}};
+
 function cardButtons(){
  const p=hatch.pet;if(S.pending!==p)return`<div id="note">${p.ex!=null?share(p)+". Added to your farm":"Added to your farm"}</div><button id="ok">Collect</button>`;
  const low=[...S.pets].sort((a,b)=>inc(a)-inc(b))[0];hatch.low=low;
@@ -631,7 +748,7 @@ function ui(){
  best();extras(wi);
  $("coins").textContent=fmt(S.coins);$("income").textContent="+"+fmt(income());
  $("gain").textContent=`+${fmt(perClick())} per click. Strength ${fmt(Math.floor(S.str))}`;
- $("throw").disabled=busy;$("side").hidden=busy;$("mute").textContent=S.mute?"Sound off":"Sound on";
+ $("throw").disabled=busy;shopSync(busy);$("side").hidden=busy;$("mute").textContent=S.mute?"Sound off":"Sound on";
  $("from").textContent=`${WORLDS[wi].n}, ${fmt(Math.round(mh))} m`;$("to").textContent=nx?`Next: ??? at ${fmt(nx.h)} m`:"Final world: extra strength hatches heavier pets";
  $("prog").style.width=(nx?Math.max(3,Math.min(100,(mh-WORLDS[wi].h)/(nx.h-WORLDS[wi].h)*100)):100)+"%";
  for(const u of UPS){const k=u[0],b=$("u_"+k),c=cost(u),now=u[2]();S.up[k]++;const next=u[2]();S.up[k]--;
@@ -639,7 +756,7 @@ function ui(){
   b.querySelector("small").textContent=next===now?"":"Next: "+next;b.querySelector("strong").textContent=fmt(c);b.querySelector("u").style.width=Math.min(100,S.coins/c*100)+"%"}
  S.coins=Math.min(S.coins,1e303);S.str=Math.min(S.str,1e303);
  const live=[...active(),...specials()],mmss=ms=>Math.floor(ms/60000)+":"+String(Math.floor(ms/1000)%60).padStart(2,"0"),tag=(c,t)=>`<span style="--c:${c}">${t}</span>`;
- const tags=[S.eggs>0?`<span id="eggbtn" role="button" style="--c:#b9a6ff">x${S.eggs} Astral Egg · tap to open</span>`:"",S.boost.luck>1?tag("#3ee680","🍀 x"+fmt(S.boost.luck)):"",S.boost.power>1?tag("#ffe14d","⚡ x"+fmt(S.boost.power)):"",S.boost.cash>1?tag("#5ee6a8","💵 x"+fmt(S.boost.cash)):"",...Object.keys(S.next||{}).filter(k=>k!=="egg").map(k=>tag("#fff",{luck:"🍀 Next x100 luck",power:"🧃 Next x100 power",giant:"🍄 Next is Giant"}[k]+(S.next[k]>1?" ("+S.next[k]+" launches)":""))),...live.map(a=>tag(a.e[5],`${a.e[1]} ${a.e[0]} ${mmss(a.left)}`))].join("");
+ const tags=[S.leggs>0?`<span id="leggbtn" role="button" style="--c:#ffd36b">x${S.leggs} 100% Luck Astral Egg · tap to open</span>`:"",S.eggs>0?`<span id="eggbtn" role="button" style="--c:#b9a6ff">x${S.eggs} Astral Egg · tap to open</span>`:"",S.boost.luck>1?tag("#3ee680","🍀 x"+fmt(S.boost.luck)):"",S.boost.power>1?tag("#ffe14d","⚡ x"+fmt(S.boost.power)):"",S.boost.cash>1?tag("#5ee6a8","💵 x"+fmt(S.boost.cash)):"",...Object.keys(S.next||{}).filter(k=>k!=="egg").map(k=>tag("#fff",{luck:"🍀 Next x100 luck",power:"🧃 Next x100 power",giant:"🍄 Next is Giant"}[k]+(S.next[k]>1?" ("+S.next[k]+" launches)":""))),...live.map(a=>tag(a.e[5],`${a.e[1]} ${a.e[0]} ${mmss(a.left)}`))].join("");
  if($("boosts").innerHTML!==tags)$("boosts").innerHTML=tags;
  const k=JSON.stringify([S.pets,wi,S.up.slots,S.up.luck,S.up.coin,S.boost,live.map(a=>a.i)]);if(k===key)return;key=k;
  $("farm").innerHTML=`<div id="cashbox"><div>💵 Your cash</div><b>x${fmt(cashX())}</b><span>Pets earn ${fmt(petIncome())}/s</span></div>`+Array.from({length:Math.max(S.pets.length,Math.min(slots(),S.pets.length+100))},(_,i)=>{const p=S.pets[i];return p?`<div class="slot" data-i="${i}" style="--c:${R[p.r][3]}"><img alt="${nameOf(p)}" src="${thumb(p)}"><b>${R[p.r][0]}</b><span>${p.ex!=null?Math.round(AST[p.ex][2]*100)+"% of best":[MUT[p.m][0],SIZE[p.s][0],power(p)>1?power(p)+"x":""].filter(Boolean).join(" ")}</span><span>${fmt(p.kg)} kg, ${fmt(inc(p))}/s</span></div>`:`<div class="slot" style="color:var(--mute)">Empty</div>`}).join("");
@@ -754,7 +871,10 @@ function banner(text,refresh){
  x.onclick=()=>{if(refresh){location.replace(location.pathname+"?v="+Date.now())}else d.remove()};
  d.append(ic,h4,m,x);$("banner").append(d);if(h4.textContent==="New item!"||h4.textContent==="Event")setTimeout(()=>d.remove(),7000);
 }
+const mailKey=async e=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(e.trim().toLowerCase())))].map(b=>b.toString(16).padStart(2,"0")).join("");
+let myKey="";
 function apply({cmd,n,text,author}){
+ if(cmd==="addtokens"){if(text===myKey){S.tokens=(S.tokens||0)+n;banner(`🪙 You got ${fmt(n)} tokens!`);save()}return}
  if(cmd==="addcoins")S.coins+=n;
  else if(cmd==="removecoins")S.coins=Math.max(0,S.coins-n);
  else if(cmd==="addpersec")S.bonus+=n;
@@ -777,6 +897,8 @@ async function run(line){
  if(cmd==="global"){all=true;cmd=(rest.shift()||"").replace(/^\//,"").toLowerCase()}
  else if(cmd.includes("global")){all=true;cmd=cmd.replace(/\/?global\/?/,"")}
  const ev={cmd};
+ if(cmd==="addtokens"){const [mail="",amt]=rest,n=Number(amt);if(!mail.includes("@")||!Number.isInteger(n)||n<1)return say("Use /addtokens email amount");
+  try{await send({cmd,text:await mailKey(mail),n});return say(`Sent ${n} tokens to ${mail}`)}catch(e){return say("Failed: "+e.message)}}
  if(NUMERIC.includes(cmd)){ev.n=Number(rest[0]);if(!rest.length||!Number.isFinite(ev.n)||ev.n<0)return say("Give a number, e.g. /"+cmd+" 100")}
  else if(["luck","power","cash"].includes(cmd)){ev.n=Number((rest[0]||"").replace(/^x|x$/gi,""));if(!(ev.n>=1&&ev.n<=1e9))return say("Give a multiplier from 1 to 1000000000, e.g. /"+cmd+" x2 (x1 turns it off)")}
  else if(cmd==="event"){const a=rest.join("").toLowerCase(),mins=+(a.match(/[0-9.]+$/)?.[0]||5),name=a.replace(/[0-9.]+$/,"");
@@ -864,7 +986,8 @@ if(firebaseConfig.apiKey!=="PASTE_HERE")try{
     cloud=null;owns=false;S.at=0;save();stopSave();banner("Your account is now playing somewhere else. Refresh to continue here.",true);
    });
   }catch(e){console.warn(e);banner("Couldn't load your cloud save, so it won't be overwritten. Refresh to retry.",true)}
-  if(mine===turn)listen();
+  const k=user?.email?await mailKey(user.email):"";
+  if(mine===turn){myKey=k;listen()}
  });
 }catch(e){offline="Couldn't connect to Firebase. Check your config and connection.";console.warn(e)}
 </script>
