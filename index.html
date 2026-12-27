@@ -228,7 +228,9 @@ nav button.on{background:var(--line);color:var(--text)}
 <span class="label">Coins and strength</span><div class="g"><input id="amt" class="wide" type="number" min="0" placeholder="Amount"><button data-c="addcoins">+ Coins</button><button data-c="removecoins">− Coins</button><button data-c="addpersec">+ Per second</button><button data-c="removepersec">− Per second</button><button data-c="strength" class="wide">Set strength</button></div>
 <span class="label">Upgrade level</span><div class="g"><select id="which"><option value="strengthlevel">Strength</option><option value="autoclicklevel">Autoclicker</option><option value="biggerfarmlevel">Bigger farm</option><option value="cashlevel">Cash (Multiplier)</option><option value="lucklevel">Luck</option><option value="powerlevel">Power</option><option value="pettraderlevel">Pet trader</option><option value="quickhatchlevel">Quick hatch</option><option value="luckytapslevel">Lucky taps</option><option value="coinboostlevel">Coin boost</option></select><input id="lvl" type="number" min="1" placeholder="Level"><button id="setlvl" class="wide">Set level</button></div>
 <span class="label">Boost multiplier (1 = off)</span><div class="g"><input id="mult" class="wide" type="number" min="1" placeholder="e.g. 2 or 100"><button data-c="luck">Set luck</button><button data-c="power">Set power</button><button data-c="cash">Set cash</button></div>
-<span class="label">Events</span><div class="g"><select id="evs" class="wide"></select><input id="mins" type="number" min="1" placeholder="Minutes (5)"><button id="evgo">Start event</button><button id="evstop" class="wide">Stop admin events</button></div>
+<span class="label">⭐ Admin events (only by command)</span><div class="g"><select id="aevs" class="wide"></select><button id="aevgo" class="wide">Start admin event</button></div>
+<span class="label">🌦️ Normal events (also happen on their own)</span><div class="g"><select id="evs" class="wide"></select><button id="evgo" class="wide">Start normal event</button></div>
+<span class="label">Event length and stop</span><div class="g"><input id="mins" type="number" min="1" placeholder="Minutes (5)"><button id="evstop">Stop started events</button></div>
 <span class="label">Give item</span><div class="g"><select id="items" class="wide"></select><button id="givego" class="wide">Give</button></div>
 <span class="label">Announcement</span><div class="g"><input id="msg" class="wide" placeholder="Message"><input id="by" placeholder="Author (optional)"><button id="ann">Announce</button></div>
 <div class="g"><button data-c="unlockall">Unlock all</button><button data-c="updateannouncement">Ask all to refresh</button></div>
@@ -265,7 +267,7 @@ const EV=["Sandstorm","Rain","Snowfall","Thunderstorm","Bloom","Volcano","Meteor
 // a free event hour, lasting 3; picked from the clock so everyone sees the same one
 function active(){const t=Date.now(),L=3600000,n=Math.floor(t/L),o={};if(t%L<180000)o[Math.imul(n,2654435761)>>>8&65535]=n*L+180000;
  const a={};for(const k in o)a[k%EV.length]=o[k];EV.forEach((e,i)=>{const u=S.ev[eid(e)];if(u>t)a[i]=Math.max(u,a[i]||0)});return Object.entries(a).map(([i,u])=>({i:+i,e:EV[i],left:u-t}))}
-const SPC=[["Astral Rift","🥚","Astral Egg",.06,0,"#b9a6ff"],["Fortune Comet","🍀","Lucky Launch",.08,0,"#4dff9a"],["Windfall","💰","Money and muscle",1,0,"#ffd23f"],["Overcharge","🧃","Power Juice",.08,0,"#ff6ad5"],["Growth Spurt","🍄","Giant Spore",.08,0,"#a6e84a"]];
+const SPC=[["Astral Rift","🥚","Astral Egg",.06,0,"#b9a6ff"],["Fortune Comet","🍀","Lucky Launch",.08,0,"#4dff9a"],["Windfall","💰","Money and muscle",1,0,"#ffd23f"],["Overcharge","🧃","Power Juice",.08,0,"#ff6ad5"],["Growth Spurt","🍄","Giant Spore",.08,0,"#a6e84a"],["Token Rain","🪙","Token",0,0,"#ffcc4d"]];
 const specials=()=>SPC.map((e,i)=>({i:100+i,e,left:(S.ev[eid(e)]||0)-Date.now()})).filter(a=>a.left>0);
 const GIVE={egg:["Astral Egg","astralegg"],luck:["Lucky Launch","luckylaunch"],power:["Power Juice","powerjuice"],giant:["Giant Spore","giantspore"]};
 const evChance=e=>Math.min(.5,e[3]*rolls(S.boost.luck,.3));
@@ -496,26 +498,31 @@ function scene(now){
 // luck (upgrade, boost and Lucky Launch) raises the Astral Egg chance, never above 30%
 const eggChance=(e,use={})=>Math.min(.3,e[3]*rolls((1+S.up.luck*.1)*S.boost.luck*(use.luck?100:1),.75));
 const FALL=1.8,keys={};let ptr=null;
+const TOKEN_EVERY=1; // Token Rain: seconds between falling tokens, 1 token each
 // very rare drops; luck only nudges them
 const RARE={"Astral Egg":.001,"Lucky Launch":.0015,"Power Juice":.0015,"Giant Spore":.002};
 const nudge=use=>1+S.up.luck*.02+Math.log10(Math.max(1,S.boost.luck))*.1+(use.luck?.25:0);
 function spawn(use,dur){const out=[],live=specials().map(a=>a.e[2]),add=(e,extra)=>out.push({e,...extra,x:.1+Math.random()*.8,at:.3+Math.random()*Math.max(.5,dur-FALL-.3),done:false});
+ const rain=(e,every)=>{for(let t=.2;t<dur-1;t+=every*(.7+Math.random()*.6))out.push({e,rain:true,x:.08+Math.random()*.84,at:t,done:false})};
  for(const e of SPC){const n=e[2],on=live.includes(n);
-  if(n==="Money and muscle"){if(Math.random()<.15)add(e,{plain:true});if(on)for(let i=1+Math.floor(Math.random()*3);i>0;i--)add(e)}
+  if(n==="Token"){if(on)rain(e,TOKEN_EVERY);continue}
+  if(n==="Money and muscle"){if(Math.random()<.15)add(e,{plain:true});if(on)rain(e,.45)}
   else for(let i=on?3:1;i>0;i--)if(Math.random()<(on?.005:RARE[n])*nudge(use))add(e)}
  return out}
 function grab(it){const e=it.e,n=e[2],k=++flight.combo,bonus=1+Math.min(k-1,8)*.25;let t;
- if(n==="Astral Egg"){S.eggs=(S.eggs||0)+1;t="+1 Astral Egg"}
- else if(n==="Money and muscle"){const c=Math.round((it.plain?Math.max(10,petIncome()*5):Math.max(10,S.coins*.02))*bonus),m=it.plain?0:Math.max(1,Math.round(S.str*.01*bonus));S.coins+=c;S.str+=m;flight.cash+=c;flight.muscle+=m;t="+"+fmt(c)+" coins"}
+ if(n==="Token"){S.tokens=(S.tokens||0)+1;flight.tokens++;t="+1 token"}
+ else if(n==="Astral Egg"){S.eggs=(S.eggs||0)+1;t="+1 Astral Egg"}
+ else if(n==="Money and muscle"){const c=Math.round((it.plain?Math.max(10,petIncome()*5):Math.max(10,S.coins*(it.rain?.002:.02)))*bonus),m=it.plain?0:Math.max(1,Math.round(S.str*(it.rain?.001:.01)*bonus));S.coins+=c;S.str+=m;flight.cash+=c;flight.muscle+=m;t="+"+fmt(c)+" coins"}
  else{const key=n==="Lucky Launch"?"luck":n==="Power Juice"?"power":"giant";S.next={...S.next,[key]:(S.next[key]||0)+1};t="+1 "+n}
- if(n!=="Money and muscle")flight.got[n]=(flight.got[n]||0)+1;
+ if(n!=="Money and muscle"&&n!=="Token")flight.got[n]=(flight.got[n]||0)+1;
  if(k>1)t+=" · combo "+k;const f=600*1.12**Math.min(k,10);
  tone(f,.12,"triangle",.12,f*2);tone(f*1.5,.14,"sine",.09,f*2.3,.06);progress("catch");save();return t}
 function drawItem(it,x,y,now){paintItem(g,it,x,y,now,true)}
 function paintItem(g,it,x,y,now,ring){const n=it.e[2],c=it.e[5];g.save();glow(g,x,y,42,c,.75);g.translate(x,y);
  if(ring){g.strokeStyle=c;g.lineWidth=2;g.setLineDash([6,8]);g.lineDashOffset=-now/40;g.beginPath();g.arc(0,0,27,0,TAU);g.stroke();g.setLineDash([])}
  g.rotate(Math.sin(now/220+it.at*9)*.18);
- if(n==="Astral Egg")drawEgg(g,0,0,.34,0,0,"",true);
+ if(n==="Token"){ell(g,0,2,15,15,"#9a5c00");ell(g,0,0,15,15,"#ffb21e");ell(g,0,0,11,11,"#ffd95a");star(g,0,0,9,"#7a4a00")}
+ else if(n==="Astral Egg")drawEgg(g,0,0,.34,0,0,"",true);
  else if(n==="Money and muscle"){for(const[dx,dy]of[[-9,8],[9,5],[0,-7]]){ell(g,dx,dy+3,13,13,"#9a6a00");ell(g,dx,dy,13,13,"#ffd23f");ell(g,dx,dy,9,9,"#ffe889")}g.fillStyle="#7a5200";g.font="800 14px Sora,sans-serif";g.textAlign="center";g.fillText("$",0,-2)}
  else if(n==="Lucky Launch"){limb(g,"#1f7a3d",4,[0,2],[2,14],[10,20]);for(let i=0;i<4;i++){g.save();g.rotate(i*TAU/4+TAU/8);ell(g,-4,-11,7,9,"#35d46a",-.4);ell(g,4,-11,7,9,"#4dff9a",.4);g.restore()}ell(g,0,0,4,4,"#d8ffe6")}
  else if(n==="Power Juice"){g.fillStyle="#e8f6ff";g.beginPath();g.roundRect(-6,-21,12,10,3);g.fill();g.fillStyle=c;g.beginPath();g.roundRect(-13,-13,26,32,8);g.fill();poly(g,[[3,-8],[-8,5],[-1,5],[-4,15],[8,0],[1,0]],"#fff36b")}
@@ -569,14 +576,14 @@ function throwEgg(){
  if(flight||hatch)return;const target=maxH();
  flight={t:performance.now(),target,w:0,flash:0,dur:worldAt(target)>=3?FAST+3*SLOW:specials().length?6:Math.max(3.5,Math.min(1.8+worldAt(target)*.45,4.8))};
  const next={...S.next},use={};for(const k in next)if(next[k]>0){use[k]=1;if(--next[k]<=0)delete next[k]}S.next=next;
- Object.assign(flight,{bubble:newBubble(flight.dur),use,got:{},cash:0,muscle:0,combo:0,pops:[],x:.5,oy:0,last:flight.t,items:spawn(use,flight.dur),rocks:worldAt(target)>=3?rocks(flight.dur):[],hits:0,hurt:-1e4,broke:false});ptr=null;for(const k in keys)delete keys[k];cv.style.touchAction="none";
+ Object.assign(flight,{bubble:newBubble(flight.dur),use,got:{},cash:0,muscle:0,tokens:0,combo:0,pops:[],x:.5,oy:0,last:flight.t,items:spawn(use,flight.dur),rocks:worldAt(target)>=3?rocks(flight.dur):[],hits:0,hurt:-1e4,broke:false});ptr=null;for(const k in keys)delete keys[k];cv.style.touchAction="none";
  tone(160,.35,"sawtooth",.1,900,.3);ui();
 }
 function land(){
  const broke=flight.broke,top=broke?flight.reached:flight.target,z=zoneX(top),w=worldAt(top),use=flight.use,got=flight.got,was=S.boost.luck;S.boost.luck=was*(use.luck?100:1)*z;const pet=makePet(w);S.boost.luck=was;pet.x=+(pet.x*z).toFixed(1);
  if(broke)pet.sp=3*w+Math.floor(Math.random()*3);
  if(use.power)pet.x=Math.min(1e12,pet.x*100);if(use.giant){pet.kg=+(pet.kg/SIZE[pet.s][2]*SIZE[5][2]).toFixed(1);pet.s=5}
- cv.style.touchAction="";ptr=null;const say=Object.entries(got).map(([n,c])=>c+"x "+n);if(flight.cash)say.push(`+${fmt(flight.cash)} coins, +${fmt(flight.muscle)} strength`);
+ cv.style.touchAction="";ptr=null;const say=Object.entries(got).map(([n,c])=>c+"x "+n);if(flight.tokens)say.push(`${flight.tokens} token${flight.tokens>1?"s":""}`);if(flight.cash)say.push(`+${fmt(flight.cash)} coins, +${fmt(flight.muscle)} strength`);
  if(say.length){banner("You got "+say.join(" · "));[660,880,1320].forEach((f,i)=>tone(f,.2,"triangle",.1,f,i*.1))}S.throws++;progress("launch");if(pet.r>=2)progress("rare");if(pet.r>=3)progress("epic");S.best=Math.max(S.best,top);flight=null;
  if(broke)banner(`💥 Your egg cracked open! You got a ${WORLDS[w].n} pet`);
  if(S.pets.length<slots()){S.pets.push(pet);S.pets.sort((a,b)=>inc(b)-inc(a))}else S.pending=pet;
@@ -860,6 +867,8 @@ function weather(now){const live=[...active(),...specials()];if(!live.length)ret
    const disk=(from,to)=>{mode("lighter");for(let i=0;i<190;i++){const d=1.25+R1(i,26)**1.6*3,a=R1(i,27)*TAU+t*2.2/d,m=f(a,TAU);if(m<from||m>to)continue;g.strokeStyle=rgba(d<1.8?"#ffe6ff":d<2.8?"#d069ff":"#5b6bff",.8-d*.13);g.lineWidth=2.6-d*.4;g.beginPath();g.ellipse(x,y,r*d,r*d*.3,-.18,a,a+.6);g.stroke()}mode("source-over")};
    disk(Math.PI,TAU);light(x,y,r*2.2,"#e7a0ff",.9);ell(g,x,y,r,r,"#000");g.strokeStyle="#f2ccff";g.lineWidth=2;g.beginPath();g.arc(x,y,r+1,0,TAU);g.stroke();disk(0,Math.PI);
    mode("lighter");for(let i=0;i<55;i++){const q=1-f(t*.22+R1(i,28),1),a=R1(i,29)*TAU+(1-q)*3,d=r+q*W*.65,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*.8;streak(px+Math.cos(a)*14*q,py+Math.sin(a)*11*q,-Math.cos(a)*14*q,-Math.sin(a)*11*q,"#d9a8ff",1.8,1-q*.6)}mode("source-over");vignette("#05000f",.7)}
+  else if(n==="Token Rain"){grade("multiply",["#2a1a55","#6a4a80","#c09060"],.8);light(W/2,0,W*.9,"#ffcc4d",.5);
+   layers(90,-30,330,(x,y,z,i)=>{const r=6*z,w=r*Math.abs(Math.cos(t*5+i))+1;streak(x+4*z,y-34*z,-4*z,30*z,"#ffd95a",2*z,.55);ell(g,x,y,w,r,"#c77d00");ell(g,x,y,w*.7,r*.7,"#ffd95a")});vignette("#140a2a",.4)}
   else if(SPC.includes(e)){const c=e[5],i0=SPC.indexOf(e);grade("multiply",["#1a1440","#4a4070","#8a80a0"],i0===2||i0===4?.35:.8);light(W/2,0,W*.9,c,.45);
    layers(70,i0===0?-90:15,[260,-50,170,-220,-35][i0],(x,y,z,i)=>{if(i0===0){streak(x+18*z,y-52*z,-18*z,52*z,c,3*z,.9);light(x,y,9*z,"#ffffff",.9)}
     else if(i0===2){light(x,y,11*z,c,.35);ell(g,x,y,5*z*Math.abs(Math.cos(t*4+i))+.6,5*z,"#ffcf3a")}
@@ -918,7 +927,7 @@ async function run(line){
  if(NUMERIC.includes(cmd)){ev.n=Number(rest[0]);if(!rest.length||!Number.isFinite(ev.n)||ev.n<0)return say("Give a number, e.g. /"+cmd+" 100")}
  else if(["luck","power","cash"].includes(cmd)){ev.n=Number((rest[0]||"").replace(/^x|x$/gi,""));if(!(ev.n>=1&&ev.n<=1e9))return say("Give a multiplier from 1 to 1000000000, e.g. /"+cmd+" x2 (x1 turns it off)")}
  else if(cmd==="event"){const a=rest.join("").toLowerCase(),mins=+(a.match(/[0-9.]+$/)?.[0]||5),name=a.replace(/[0-9.]+$/,"");
-  if(name!=="stop"){const e=name==="random"?[...EV,...SPC][Math.floor(Math.random()*15)]:[...EV,...SPC].find(e=>eid(e)===name||e[2].toLowerCase().replace(/ /g,"")===name);if(!e)return say("Events: "+[...EV,...SPC].map(eid).join(", ")+", random, stop");ev.text=eid(e);ev.n=Date.now()+Math.min(mins,1440)*60000}}
+  if(name!=="stop"){const e=name==="random"?[...EV,...SPC][Math.floor(Math.random()*(EV.length+SPC.length))]:[...EV,...SPC].find(e=>eid(e)===name||e[2].toLowerCase().replace(/ /g,"")===name);if(!e)return say("Events: "+[...EV,...SPC].map(eid).join(", ")+", random, stop");ev.text=eid(e);ev.n=Date.now()+Math.min(mins,1440)*60000}}
  else if(cmd==="give"){const a=rest.join("").toLowerCase();ev.text=Object.keys(GIVE).find(k=>k===a||GIVE[k][1]===a);if(!ev.text)return say("Items: "+Object.values(GIVE).map(x=>x[1]).join(", "))}
  else if(cmd==="announcement"){const [t,by=""]=rest.join(" ").split("|");if(!t.trim())return say("Write some text");ev.text=t.trim();ev.author=by.trim()}
  else if(cmd==="updateannouncement")all=true;
@@ -930,10 +939,11 @@ let everyone=false;
 const send_=(c,arg="")=>run((everyone?"global ":"")+c+" "+arg);
 document.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{everyone=!!b.dataset.all;document.querySelectorAll("[data-all]").forEach(o=>o.classList.toggle("on",o===b))});
 document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>send_(b.dataset.c,/luck|power|cash/.test(b.dataset.c)?$("mult").value:/coins|persec|strength/.test(b.dataset.c)?$("amt").value:""));
-$("evs").innerHTML=[...EV,...SPC].map(e=>`<option value="${eid(e)}">${e[1]} ${e[0]}</option>`).join("");
+const evOpts=list=>list.map(e=>`<option value="${eid(e)}">${e[1]} ${e[0]}</option>`).join("");$("evs").innerHTML=evOpts(EV);$("aevs").innerHTML=evOpts(SPC);
 $("items").innerHTML=Object.values(GIVE).map(x=>`<option value="${x[1]}">${x[0]}</option>`).join("");
 $("givego").onclick=()=>send_("give",$("items").value);
 $("evgo").onclick=()=>send_("event",$("evs").value+" "+$("mins").value);
+$("aevgo").onclick=()=>send_("event",$("aevs").value+" "+$("mins").value);
 $("evstop").onclick=()=>send_("event","stop");
 $("setlvl").onclick=()=>send_($("which").value,$("lvl").value);
 $("ann").onclick=()=>send_("announcement",$("msg").value+" | "+$("by").value);
